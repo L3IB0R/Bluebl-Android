@@ -61,17 +61,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
-import com.google.zxing.BarcodeFormat
-import com.google.zxing.BinaryBitmap
-import com.google.zxing.DecodeHintType
-import com.google.zxing.MultiFormatReader
-import com.google.zxing.PlanarYUVLuminanceSource
-import com.google.zxing.common.HybridBinarizer
-import com.google.zxing.common.BitMatrix
-import com.google.zxing.qrcode.QRCodeWriter
-import com.google.zxing.EncodeHintType
-import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import com.l3ib0r.bluebl.crypto.Pairing
+import com.l3ib0r.bluebl.crypto.QrCodec
 import com.l3ib0r.bluebl.ui.theme.LocalBlueBlPalette
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
@@ -80,13 +71,8 @@ private enum class PairingTab { Show, Scan }
 
 /** Genera un bitmap QR nítido a partir de un texto (sin cámara). */
 fun generateQrBitmap(content: String, sizePx: Int = 720): Bitmap? {
+    val matrix = QrCodec.encodeMatrix(content, sizePx) ?: return null
     return runCatching {
-        val hints = mapOf(
-            EncodeHintType.MARGIN to 1,
-            EncodeHintType.CHARACTER_SET to "UTF-8",
-            EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.M
-        )
-        val matrix: BitMatrix = QRCodeWriter().encode(content, BarcodeFormat.QR_CODE, sizePx, sizePx, hints)
         val pixels = IntArray(sizePx * sizePx)
         for (y in 0 until sizePx) {
             val offset = y * sizePx
@@ -355,14 +341,6 @@ private fun PairingScanTab(onScanned: (String) -> Unit) {
 private class QrScanner : ImageAnalysis.Analyzer {
     val executor = Executors.newSingleThreadExecutor()
     val running = AtomicBoolean(false)
-    private val reader = MultiFormatReader().apply {
-        setHints(
-            mapOf(
-                DecodeHintType.POSSIBLE_FORMATS to listOf(BarcodeFormat.QR_CODE),
-                DecodeHintType.TRY_HARDER to true
-            )
-        )
-    }
     private var lastDecodeAt = 0L
     var onResult: ((String) -> Unit)? = null
 
@@ -384,9 +362,7 @@ private class QrScanner : ImageAnalysis.Analyzer {
                 buffer.position(row * rowStride)
                 buffer.get(data, row * w, w)
             }
-            val source = PlanarYUVLuminanceSource(data, w, h, 0, 0, w, h, false)
-            val bitmap = BinaryBitmap(HybridBinarizer(source))
-            val text = runCatching { reader.decodeWithState(bitmap).text }.getOrNull()
+            val text = QrCodec.decodeLuminance(data, w, h)
             if (!text.isNullOrBlank()) {
                 val cb = onResult
                 onResult = null // un solo disparo por apertura
@@ -395,7 +371,6 @@ private class QrScanner : ImageAnalysis.Analyzer {
         } catch (_: Throwable) {
             // frame ilegible: seguimos con el siguiente
         } finally {
-            runCatching { reader.reset() }
             image.close()
         }
     }
