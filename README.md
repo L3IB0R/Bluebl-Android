@@ -11,6 +11,7 @@
 - **Un solo canal (`#general`).** Chat público en tiempo real con soporte de comandos estilo IRC (`/nick`, `/me`, `/who`, `/peers`, `/theme`, `/density`, `/clear`, `/deps`, `/pair`, `/fp`, `/accept`, `/nodo`, `/salud`, `/help`).
 - **Emparejamiento QR (`bitchat://verify` y `BB1|`) + huellas digitales.** Genera códigos QR firmados con Ed25519 (vigencia de 5 minutos), escanea QRs con CameraX + ZXing, o compara huellas SHA-256 4x4 para verificar contactos (`★`).
 - **Historial persistente.** Los mensajes de `#general` sobreviven al cierre de la app (máx. 500 líneas, guardadas en el almacenamiento privado).
+- **Borrar conversación.** Botón de papelera en el chat y opción «Borrar conversación» en Ajustes (con confirmación) para vaciar `#general` y su historial; también con `/clear`.
 - **Notificaciones con respuesta rápida.** Cuando la app está en segundo plano avisa de los mensajes nuevos y permite responder desde la propia notificación.
 - **Salud de la malla (`/salud`).** Enlaces GATT, paquetes enviados/recibidos/reenviados, TTL máximo, reconexiones y último evento BLE, con reintento manual de la radio.
 - **Búsqueda y acciones en el chat.** Filtro con resaltado de coincidencias; mantén pulsada una burbuja para citarla y responder o copiar su texto.
@@ -43,7 +44,7 @@ sale sin firmar.
 
 ## Versión
 
-La versión actual es **0.2.0** (`versionCode 2`). Consulta el
+La versión actual es **0.2.1** (`versionCode 3`). Consulta el
 [CHANGELOG](CHANGELOG.md) para el detalle de cambios.
 
 ## Agradecimientos

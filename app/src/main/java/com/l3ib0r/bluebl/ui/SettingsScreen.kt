@@ -38,6 +38,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AccessibilityNew
 import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.Bluetooth
+import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
@@ -359,6 +360,18 @@ private fun SettingsRootPane(
                     subtitle = "Enlaces, paquetes, TTL y reconexiones",
                     onClick = { viewModel.openHealth() },
                     testTag = "settings_health_row"
+                )
+                HorizontalDivider(
+                    color = pal.border.copy(alpha = 0.45f),
+                    modifier = Modifier.padding(start = 68.dp)
+                )
+                SettingsRowItem(
+                    icon = Icons.Default.DeleteSweep,
+                    iconBg = pal.error,
+                    title = "Borrar conversación",
+                    subtitle = "Limpia los mensajes de #general y su historial",
+                    onClick = { viewModel.openClearConfirm() },
+                    testTag = "settings_clear_chat_row"
                 )
             }
         }

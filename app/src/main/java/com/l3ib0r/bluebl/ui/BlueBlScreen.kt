@@ -62,6 +62,7 @@ import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.DoneAll
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Notifications
@@ -276,7 +277,8 @@ fun BlueBlAppScreen(
                                         onToggleSearch = viewModel::toggleSearch,
                                         onSearchQueryChanged = viewModel::onSearchQueryChanged,
                                         onMessageLongPress = viewModel::openMessageActions,
-                                        onCancelReply = viewModel::cancelReply
+                                        onCancelReply = viewModel::cancelReply,
+                                        onClearChat = viewModel::openClearConfirm
                                     )
                                 }
                             }
@@ -313,7 +315,8 @@ fun BlueBlAppScreen(
                                         onToggleSearch = viewModel::toggleSearch,
                                         onSearchQueryChanged = viewModel::onSearchQueryChanged,
                                         onMessageLongPress = viewModel::openMessageActions,
-                                        onCancelReply = viewModel::cancelReply
+                                        onCancelReply = viewModel::cancelReply,
+                                        onClearChat = viewModel::openClearConfirm
                                     )
                                 }
                             }
@@ -616,7 +619,8 @@ private fun ChatPane(
     onToggleSearch: () -> Unit = {},
     onSearchQueryChanged: (String) -> Unit = {},
     onMessageLongPress: (ChatLine) -> Unit = {},
-    onCancelReply: () -> Unit = {}
+    onCancelReply: () -> Unit = {},
+    onClearChat: () -> Unit = {}
 ) {
     val pal = LocalBlueBlPalette.current
     val reduceMotion = LocalReduceMotion.current
@@ -893,6 +897,19 @@ private fun ChatPane(
                     verticalAlignment = Alignment.Bottom,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    IconButton(
+                        onClick = onClearChat,
+                        enabled = state.lines.isNotEmpty(),
+                        modifier = Modifier
+                            .size(48.dp)
+                            .testTag("chat_clear_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.DeleteSweep,
+                            contentDescription = "Borrar conversación",
+                            tint = if (state.lines.isNotEmpty()) pal.error else pal.dim.copy(alpha = 0.35f)
+                        )
+                    }
                     IconButton(
                         onClick = onToggleSearch,
                         modifier = Modifier

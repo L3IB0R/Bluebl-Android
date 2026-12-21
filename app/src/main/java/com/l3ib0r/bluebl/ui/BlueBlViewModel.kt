@@ -31,6 +31,9 @@ import com.l3ib0r.bluebl.net.MeshDiagnostics
 import com.l3ib0r.bluebl.net.MeshNodeService
 import com.l3ib0r.bluebl.net.MeshNotifier
 import com.l3ib0r.bluebl.net.MeshServiceBus
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import java.util.concurrent.atomic.AtomicInteger
 import com.l3ib0r.bluebl.ui.theme.BlueBlThemeDef
 import com.l3ib0r.bluebl.ui.theme.Themes
 import kotlinx.coroutines.Dispatchers
@@ -57,6 +60,7 @@ sealed interface ActiveOverlay {
     data object RadioDeps : ActiveOverlay
     data object NickEditor : ActiveOverlay
     data object DisconnectConfirm : ActiveOverlay
+    data object ClearConfirm : ActiveOverlay
     data object Pairing : ActiveOverlay
     data object Health : ActiveOverlay
     data class MessageActions(val line: ChatLine) : ActiveOverlay
@@ -100,6 +104,8 @@ data class BlueBlUiState(
 class BlueBlViewModel(application: Application) : AndroidViewModel(application) {
     private val repo = ConfigRepository(application)
     private val chatStore = ChatStore(application.filesDir)
+    private val historyMutex = Mutex()
+    private val historyGeneration = AtomicInteger(0)
     private var config: AppConfig = repo.loadConfig()
     private val identity: Identity = repo.loadOrGenerateIdentity()
 
@@ -334,6 +340,27 @@ class BlueBlViewModel(application: Application) : AndroidViewModel(application) 
         _uiState.update { it.copy(overlay = ActiveOverlay.DisconnectConfirm) }
     }
 
+    fun openClearConfirm() {
+        _uiState.update { it.copy(overlay = ActiveOverlay.ClearConfirm) }
+    }
+
+    /** Borra los mensajes de la pantalla y el historial guardado, con aviso previo. */
+    fun confirmClearConversation() {
+        historyGeneration.incrementAndGet()
+        _uiState.update {
+            it.copy(
+                lines = emptyList(),
+                searchOpen = false,
+                searchQuery = "",
+                replyTo = null,
+                overlay = null
+            )
+        }
+        viewModelScope.launch(Dispatchers.IO) {
+            historyMutex.withLock { chatStore.clear() }
+        }
+    }
+
     fun disconnectAndShutDown() {
         meshEngine.shutdown()
         MeshNodeService.stop(getApplication())
@@ -460,8 +487,7 @@ class BlueBlViewModel(application: Application) : AndroidViewModel(application) 
                 }
             }
             Command.Clear -> {
-                _uiState.update { it.copy(lines = emptyList(), searchOpen = false, searchQuery = "", replyTo = null) }
-                viewModelScope.launch(Dispatchers.IO) { chatStore.clear() }
+                confirmClearConversation()
             }
             Command.Deps -> {
                 refreshRadioDiagnostics()
@@ -838,8 +864,14 @@ class BlueBlViewModel(application: Application) : AndroidViewModel(application) 
             snapshot = next
             st.copy(lines = next)
         }
+        val generation = historyGeneration.get()
         viewModelScope.launch(Dispatchers.IO) {
-            chatStore.save(snapshot)
+            historyMutex.withLock {
+                // Si mientras tanto se borró la conversación, no resucitamos el historial.
+                if (generation == historyGeneration.get()) {
+                    chatStore.save(snapshot)
+                }
+            }
         }
     }
 

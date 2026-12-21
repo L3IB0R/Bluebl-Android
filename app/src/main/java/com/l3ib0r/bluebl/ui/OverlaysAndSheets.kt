@@ -19,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.PowerSettingsNew
@@ -213,6 +214,50 @@ fun BlueBlOverlayHost(
                 line = overlay.line,
                 onDismiss = { viewModel.dismissOverlay() },
                 onReply = { viewModel.startReply(overlay.line) }
+            )
+        }
+
+        ActiveOverlay.ClearConfirm -> {
+            AlertDialog(
+                onDismissRequest = { viewModel.dismissOverlay() },
+                containerColor = pal.bg,
+                titleContentColor = pal.fg,
+                textContentColor = pal.fg,
+                shape = RoundedCornerShape(24.dp),
+                icon = {
+                    Icon(
+                        imageVector = Icons.Default.DeleteSweep,
+                        contentDescription = null,
+                        tint = pal.error,
+                        modifier = Modifier.size(28.dp)
+                    )
+                },
+                title = { Text("¿Borrar conversación?") },
+                text = {
+                    Text(
+                        text = "Se borrarán todos los mensajes de #general de la pantalla y del historial guardado. La malla, tus contactos verificados y los ajustes no se tocan.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = pal.dim
+                    )
+                },
+                confirmButton = {
+                    androidx.compose.material3.Button(
+                        onClick = { viewModel.confirmClearConversation() },
+                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                            containerColor = pal.error,
+                            contentColor = androidx.compose.ui.graphics.Color.White
+                        ),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.testTag("confirm_clear_chat_button")
+                    ) {
+                        Text("Borrar conversación", fontWeight = FontWeight.SemiBold)
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { viewModel.dismissOverlay() }) {
+                        Text("Cancelar", color = pal.dim)
+                    }
+                }
             )
         }
 

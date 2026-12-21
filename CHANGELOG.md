@@ -2,6 +2,17 @@
 
 Todas las versiones notables de BlueBl (Android).
 
+## [0.2.1] — 2026-12-21
+
+### Añadido
+
+- **Borrar conversación con un toque.** Nuevo botón de papelera en la barra del
+  chat y opción «Borrar conversación» en Ajustes, con diálogo de confirmación,
+  para vaciar `#general` y su historial cuando la conversación está muy llena.
+  El comando `/clear` sigue disponible.
+- El borrado invalida cualquier guardado en curso para que un mensaje que
+  llegue justo en ese momento no haga reaparecer el historial anterior.
+
 ## [0.2.0] — 2026-12-21
 
 ### Añadido
