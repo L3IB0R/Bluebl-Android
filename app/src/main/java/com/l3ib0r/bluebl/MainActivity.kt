@@ -94,6 +94,13 @@ class MainActivity : ComponentActivity() {
             viewModel.openChatFromNotification()
             intent.removeExtra(EXTRA_OPEN_CHAT)
         }
+        // Respuesta escrita desde la notificación (RemoteInput).
+        val remoteReply = android.app.RemoteInput.getResultsFromIntent(intent)
+            ?.getCharSequence(MeshNotifier.KEY_REPLY_TEXT)
+            ?.toString()
+        if (!remoteReply.isNullOrBlank()) {
+            viewModel.sendExternalText(remoteReply)
+        }
         val reply = intent.getCharSequenceExtra(EXTRA_REPLY_TEXT)?.toString()
         if (!reply.isNullOrBlank()) {
             viewModel.sendExternalText(reply)

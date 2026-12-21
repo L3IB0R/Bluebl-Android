@@ -92,6 +92,8 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -153,6 +155,8 @@ fun BlueBlAppScreen(
 
         if (state.overlay != null) {
             BackHandler { viewModel.dismissOverlay() }
+        } else if (state.activePanel == Panel.Chat && state.searchOpen) {
+            BackHandler { viewModel.toggleSearch() }
         } else if (state.activePanel == Panel.Chat) {
             BackHandler { viewModel.switchPanel(Panel.Pares) }
         }
@@ -620,6 +624,13 @@ private fun ChatPane(
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     var inputFocused by remember { mutableStateOf(false) }
+    val searchFocus = remember { FocusRequester() }
+
+    LaunchedEffect(state.searchOpen) {
+        if (state.searchOpen) {
+            runCatching { searchFocus.requestFocus() }
+        }
+    }
 
     val query = state.searchQuery.trim()
     val visibleLines = remember(state.lines, query) {
@@ -641,10 +652,12 @@ private fun ChatPane(
 
     LaunchedEffect(visibleLines.size) {
         if (visibleLines.isNotEmpty()) {
+            // Offset grande para dejar el final de la última burbuja visible,
+            // no solo su parte superior.
             if (reduceMotion) {
-                listState.scrollToItem(visibleLines.lastIndex)
+                listState.scrollToItem(visibleLines.lastIndex, scrollOffset = 100_000)
             } else {
-                listState.animateScrollToItem(visibleLines.lastIndex)
+                listState.animateScrollToItem(visibleLines.lastIndex, scrollOffset = 100_000)
             }
         }
     }
@@ -666,6 +679,7 @@ private fun ChatPane(
                     cursorBrush = SolidColor(pal.accent),
                     modifier = Modifier
                         .weight(1f)
+                        .focusRequester(searchFocus)
                         .testTag("chat_search_field"),
                     decorationBox = { inner ->
                         Box {
@@ -782,7 +796,7 @@ private fun ChatPane(
                     onClick = {
                         scope.launch {
                             if (visibleLines.isNotEmpty()) {
-                                listState.animateScrollToItem(visibleLines.lastIndex)
+                                listState.animateScrollToItem(visibleLines.lastIndex, scrollOffset = 100_000)
                             }
                         }
                     },

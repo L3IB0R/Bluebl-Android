@@ -1,0 +1,59 @@
+# Changelog
+
+Todas las versiones notables de BlueBl (Android).
+
+## [0.2.0] — 2026-12-21
+
+### Añadido
+
+- **Emparejamiento QR real.** Porte del `pairing.rs` de BlueBl de terminal: URLs
+  `bitchat://verify?v=1&noise=…&sign=…&nick=…&ts=…&nonce=…&sig=…` firmadas con
+  Ed25519, ventana de validez de ±5 minutos y nonce aleatorio de 16 bytes.
+  La app genera su QR (ZXing) y lo escanea con CameraX + ZXing, sin enviar nada
+  a ningún servidor.
+- **Contactos verificados (★).** `/accept APODO` o escanear el QR marca a un
+  contacto como verificado; la marca aparece en Pares y en las burbujas y
+  persiste entre reinicios.
+- **Huellas digitales.** `/fp` muestra tu huella SHA-256 en formato 4×4 y
+  `/fp APODO` la de alguien cercano, para compararlas en voz alta.
+- **Historial persistente.** Los mensajes de `#general` se guardan en
+  `filesDir/chat_history.ndjson` (máx. 500 líneas) y reaparecen al abrir la app
+  o tras cerrarla por completo.
+- **Notificaciones con respuesta rápida.** Aviso de mensajes nuevos cuando la
+  app está en segundo plano, con acción *Responder* que abre BlueBl y envía el
+  texto escrito sin salir de la notificación.
+- **Salud de la malla (`/salud`).** Panel con estado de anuncio/escaneo,
+  enlaces GATT, paquetes recibidos/enviados/reenviados, TTL máximo visto y
+  contadores de reconexión, más botón para reintentar la radio.
+- **Reconexión con backoff exponencial.** Los reintentos pasan de 2,5 s a 5,
+  10, 20 y 40 s y se reinician al conectar, en vez de insistir cada 2,5 s.
+- **Búsqueda en el chat.** Filtro por texto con resaltado de coincidencias y
+  contador de resultados; se abre con la lupa y se cierra con atrás.
+- **Acciones sobre un mensaje.** Mantén pulsada una burbuja para citarla y
+  responder o copiar su texto.
+- **Ajuste «Enviar con Enter».** Elige si Intro envía el mensaje o hace salto
+  de línea (por defecto envía).
+- **Modo nodo visible en el chat** (`/nodo`) con su servicio en primer plano.
+
+### Cambiado
+
+- **Nuevo identificador de paquete:** `com.l3ib0r.bluebl` (antes
+  `com.aistudio.bluebl.k7m9qx`). Es una app distinta para Android: hay que
+  desinstalar la versión anterior antes de instalar esta.
+- `versionCode` 2 y `versionName` 0.2.0.
+- README con las funciones reales y compilación con `./gradlew`.
+- Firma de release propia (`keystore.properties` local, fuera de git).
+
+### Corregido
+
+- El atajo de búsqueda enfoca el campo automáticamente y el botón Atrás cierra
+  la búsqueda antes de cambiar de pestaña.
+- El chat se desplaza hasta el final real de la última burbuja.
+- La respuesta desde la notificación abre la actividad mediante
+  `PendingIntent.getActivity` (el trampolín de broadcast estaba bloqueado por
+  Android 10+).
+
+## [0.1.0] — 2026-12-20
+
+- Primera versión: chat BLE en malla, identidad Ed25519/X25519, `#general`,
+  42 temas, densidades, modo nodo y comandos básicos.

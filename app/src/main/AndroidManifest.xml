@@ -62,10 +62,6 @@
             android:exported="false"
             android:foregroundServiceType="connectedDevice" />
 
-        <receiver
-            android:name=".net.MeshReplyReceiver"
-            android:exported="false" />
-
     </application>
 
 </manifest>

@@ -1,7 +1,17 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
 }
+
+// Firma de release: keystore.properties en la raíz (ignorado por git).
+val keystoreProps = Properties().apply {
+    val f = rootProject.file("keystore.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+val hasReleaseKeystore = keystoreProps.getProperty("storeFile")?.isNotBlank() == true &&
+    rootProject.file(keystoreProps.getProperty("storeFile") ?: "").exists()
 
 android {
     namespace = "com.l3ib0r.bluebl"
@@ -27,6 +37,15 @@ android {
                 keyPassword = "android"
             }
         }
+        if (hasReleaseKeystore) {
+            create("releaseConfig") {
+                val raw = keystoreProps.getProperty("storeFile")
+                storeFile = rootProject.file(raw)
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
@@ -36,6 +55,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            if (hasReleaseKeystore) {
+                signingConfig = signingConfigs.getByName("releaseConfig")
+            }
         }
         debug {
             val ks = file("${rootDir}/debug.keystore")

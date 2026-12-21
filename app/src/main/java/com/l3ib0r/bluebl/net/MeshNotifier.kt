@@ -3,7 +3,6 @@ package com.l3ib0r.bluebl.net
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
-import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -20,14 +19,13 @@ import java.util.concurrent.ConcurrentHashMap
 object MeshNotifier {
     const val CHANNEL_MESSAGES = "bluebl_messages"
     const val KEY_REPLY_TEXT = "reply_text"
-    const val EXTRA_NOTIF_ID = "notif_id"
-    const val ACTION_REPLY = "com.l3ib0r.bluebl.action.REPLY"
 
     /** Lo controla MainActivity: con la app en primer plano no se notifica. */
     @Volatile
     var appInForeground: Boolean = false
 
     private const val BASE_ID = 6100
+    private const val REPLY_REQUEST_OFFSET = 100_000
     private val activeIds = ConcurrentHashMap.newKeySet<Int>()
 
     fun ensureChannel(context: Context) {
@@ -65,13 +63,15 @@ object MeshNotifier {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val replyIntent = Intent(context, MeshReplyReceiver::class.java).apply {
-            action = ACTION_REPLY
-            putExtra(EXTRA_NOTIF_ID, id)
+        // PendingIntent directo a MainActivity: el sistema permite abrir la
+        // actividad desde la notificación y entrega el texto en RemoteInput.
+        val replyIntent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra(MainActivity.EXTRA_OPEN_CHAT, true)
         }
-        val replyPending = PendingIntent.getBroadcast(
+        val replyPending = PendingIntent.getActivity(
             context,
-            id,
+            id + REPLY_REQUEST_OFFSET,
             replyIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
         )
@@ -114,27 +114,5 @@ object MeshNotifier {
         val mgr = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
         activeIds.forEach { runCatching { mgr.cancel(it) } }
         activeIds.clear()
-    }
-}
-
-/** Recibe la respuesta rápida de la notificación y la entrega a MainActivity. */
-class MeshReplyReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context?, intent: Intent?) {
-        if (context == null || intent == null) return
-        if (intent.action != MeshNotifier.ACTION_REPLY) return
-        val reply = RemoteInput.getResultsFromIntent(intent)
-            ?.getCharSequence(MeshNotifier.KEY_REPLY_TEXT)
-            ?.toString()
-            ?.trim()
-            .orEmpty()
-        val notifId = intent.getIntExtra(MeshNotifier.EXTRA_NOTIF_ID, -1)
-        if (notifId >= 0) MeshNotifier.cancelMessage(context, notifId)
-        if (reply.isEmpty()) return
-
-        val launch = Intent(context, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
-            putExtra(MainActivity.EXTRA_REPLY_TEXT, reply)
-        }
-        runCatching { context.startActivity(launch) }
     }
 }

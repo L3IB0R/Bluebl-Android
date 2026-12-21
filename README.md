@@ -8,18 +8,43 @@
 - **Malla real (TTL + deduplicación).** Cada dispositivo reenvía los paquetes públicos de difusión que recibe mientras les quede TTL, deduplicando ecos por `(emisor, timestamp, payload)`.
 - **Identidad y firmas Ed25519 + X25519.** Identidad persistente por dispositivo; el peer ID de 16 caracteres hex se deriva de los primeros 8 bytes del SHA-256 de la clave pública X25519 (Noise).
 - **Compatibilidad de protocolo por el aire.** Cabeceras v1/v2, compresión raw-deflate con protección contra bombas deflate, padding PKCS#7 determinista (256/512/1024/2048 B), anuncios TLV y fragmentación/reensamblado de paquetes grandes.
-- **Un solo canal (`#general`).** Chat público en tiempo real con soporte de comandos estilo IRC (`/nick`, `/me`, `/who`, `/peers`, `/theme`, `/density`, `/clear`, `/deps`, `/pair`, `/fp`, `/accept`, `/nodo`, `/help`).
+- **Un solo canal (`#general`).** Chat público en tiempo real con soporte de comandos estilo IRC (`/nick`, `/me`, `/who`, `/peers`, `/theme`, `/density`, `/clear`, `/deps`, `/pair`, `/fp`, `/accept`, `/nodo`, `/salud`, `/help`).
 - **Emparejamiento QR (`bitchat://verify` y `BB1|`) + huellas digitales.** Genera códigos QR firmados con Ed25519 (vigencia de 5 minutos), escanea QRs con CameraX + ZXing, o compara huellas SHA-256 4x4 para verificar contactos (`★`).
+- **Historial persistente.** Los mensajes de `#general` sobreviven al cierre de la app (máx. 500 líneas, guardadas en el almacenamiento privado).
+- **Notificaciones con respuesta rápida.** Cuando la app está en segundo plano avisa de los mensajes nuevos y permite responder desde la propia notificación.
+- **Salud de la malla (`/salud`).** Enlaces GATT, paquetes enviados/recibidos/reenviados, TTL máximo, reconexiones y último evento BLE, con reintento manual de la radio.
+- **Búsqueda y acciones en el chat.** Filtro con resaltado de coincidencias; mantén pulsada una burbuja para citarla y responder o copiar su texto.
+- **Reconexión con backoff exponencial.** Reintentos de 2,5 s a 40 s que se reinician al recuperar el enlace.
 - **42 temas y 3 densidades.** Todos los temas organizados en cuatro categorías (*Base y accesibilidad*, *Terminales clásicos*, *Videojuegos*, *Cine*) y tres densidades (`compacto`, `cómodo`, `grande`) con persistencia local.
 - **Modo nodo (repetidor).** Vista mínima de repetidor respaldada por un servicio en primer plano (`connectedDevice`) para mantener el reenvío de paquetes públicos en segundo plano.
 - **Diseño adaptable.** Pantalla dividida (Pares + `#general`) en tablets y pantallas anchas (`≥ 720dp`) y pestañas compactas en teléfonos.
 
 ## Compilación y pruebas
 
+Requiere JDK 21 y el SDK de Android 36 (`compileSdk 36`).
+
 ```sh
-gradle assembleDebug
-gradle :app:testDebugUnitTest
+./gradlew :app:assembleDebug
+./gradlew :app:testDebugUnitTest
 ```
+
+Para firmar un release, crea `keystore.properties` en la raíz (ignorado por
+git):
+
+```properties
+storeFile=/ruta/a/tu-keystore.jks
+storePassword=…
+keyAlias=…
+keyPassword=…
+```
+
+y ejecuta `./gradlew :app:assembleRelease`. Sin ese archivo el APK de release
+sale sin firmar.
+
+## Versión
+
+La versión actual es **0.2.0** (`versionCode 2`). Consulta el
+[CHANGELOG](CHANGELOG.md) para el detalle de cambios.
 
 ## Agradecimientos
 
