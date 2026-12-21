@@ -255,7 +255,10 @@ fun BlueBlAppScreen(
                                         onOpenChatClick = { },
                                         onRefreshDiscoveryClick = { viewModel.restartRadioDiscovery() },
                                         meshEnabled = state.meshEnabled,
-                                        onEnableMeshClick = { viewModel.setMeshEnabled(true) }
+                                        onEnableMeshClick = { viewModel.setMeshEnabled(true) },
+                                        blockedPeers = state.blockedPeers,
+                                        onBlockPeer = viewModel::blockPeer,
+                                        onUnblockPeer = viewModel::unblockPeer
                                     )
                                 }
                                 Box(
@@ -305,7 +308,10 @@ fun BlueBlAppScreen(
                                         onOpenChatClick = { viewModel.switchPanel(Panel.Chat) },
                                         onRefreshDiscoveryClick = { viewModel.restartRadioDiscovery() },
                                         meshEnabled = state.meshEnabled,
-                                        onEnableMeshClick = { viewModel.setMeshEnabled(true) }
+                                        onEnableMeshClick = { viewModel.setMeshEnabled(true) },
+                                        blockedPeers = state.blockedPeers,
+                                        onBlockPeer = viewModel::blockPeer,
+                                        onUnblockPeer = viewModel::unblockPeer
                                     )
                                     Panel.Chat -> ChatPane(
                                         state = state,

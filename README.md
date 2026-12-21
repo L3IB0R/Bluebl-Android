@@ -12,6 +12,8 @@
 - **Emparejamiento QR (`bitchat://verify` y `BB1|`) + huellas digitales.** Genera códigos QR firmados con Ed25519 (vigencia de 5 minutos), escanea QRs con CameraX + ZXing, o compara huellas SHA-256 4x4 para verificar contactos (`★`).
 - **Historial persistente.** Los mensajes de `#general` sobreviven al cierre de la app (máx. 500 líneas, guardadas en el almacenamiento privado).
 - **Borrar conversación.** Botón de papelera en el chat y opción «Borrar conversación» en Ajustes (con confirmación) para vaciar `#general` y su historial; también con `/clear`.
+- **Bloquear o silenciar contactos.** Mantén pulsado un mensaje o toca un dispositivo en «Personas cerca» para bloquearlo: sus mensajes se ocultan del chat y no generan notificaciones. Se gestiona y desbloquea desde Ajustes → «Contactos bloqueados».
+- **Privacidad de verdad.** Sin permiso de internet, sin cuentas, sin analítica, sin anuncios y sin copias de seguridad en la nube (`allowBackup=false`). Política de privacidad en [docs/privacy.html](docs/privacy.html), publicada en [GitHub Pages](https://l3ib0r.github.io/Bluebl-Android/privacy.html).
 - **Notificaciones con respuesta rápida.** Cuando la app está en segundo plano avisa de los mensajes nuevos y permite responder desde la propia notificación.
 - **Salud de la malla (`/salud`).** Enlaces GATT, paquetes enviados/recibidos/reenviados, TTL máximo, reconexiones y último evento BLE, con reintento manual de la radio.
 - **Búsqueda y acciones en el chat.** Filtro con resaltado de coincidencias; mantén pulsada una burbuja para citarla y responder o copiar su texto.
@@ -39,12 +41,18 @@ keyAlias=…
 keyPassword=…
 ```
 
-y ejecuta `./gradlew :app:assembleRelease`. Sin ese archivo el APK de release
-sale sin firmar.
+y ejecuta `./gradlew :app:assembleRelease` para el APK o
+`./gradlew :app:bundleRelease` para el Android App Bundle (`.aab`) que pide
+Google Play. Sin ese archivo el build de release sale sin firmar.
+
+La preparación para Google Play (textos de ficha, Data Safety, servicio en
+primer plano, assets y guía paso a paso) vive en
+[docs/play/PLAY-STORE.md](docs/play/PLAY-STORE.md) y
+[docs/play/listing-es.md](docs/play/listing-es.md).
 
 ## Versión
 
-La versión actual es **0.2.1** (`versionCode 3`). Consulta el
+La versión actual es **0.2.2** (`versionCode 4`). Consulta el
 [CHANGELOG](CHANGELOG.md) para el detalle de cambios.
 
 ## Agradecimientos

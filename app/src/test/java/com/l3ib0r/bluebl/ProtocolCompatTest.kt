@@ -253,7 +253,8 @@ class ProtocolCompatTest {
                 fontScale = "xl",
                 fontChoice = "dyslexia",
                 highContrast = true,
-                reduceMotion = true
+                reduceMotion = true,
+                blockedPeers = listOf("aabbccddeeff0011", "1122334455667788")
             )
             repo.saveConfig(custom)
             val loaded = repo.loadConfig()

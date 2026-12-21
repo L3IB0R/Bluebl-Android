@@ -37,6 +37,7 @@ import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AccessibilityNew
 import androidx.compose.material.icons.filled.BatteryChargingFull
+import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Edit
@@ -47,6 +48,7 @@ import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PowerSettingsNew
+import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.material3.HorizontalDivider
@@ -67,6 +69,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -224,6 +227,7 @@ private fun SettingsRootPane(
     modifier: Modifier = Modifier
 ) {
     val pal = LocalBlueBlPalette.current
+    val uriHandler = LocalUriHandler.current
     var showAdvanced by rememberSaveable { mutableStateOf(false) }
 
     Column(
@@ -372,6 +376,30 @@ private fun SettingsRootPane(
                     subtitle = "Limpia los mensajes de #general y su historial",
                     onClick = { viewModel.openClearConfirm() },
                     testTag = "settings_clear_chat_row"
+                )
+                HorizontalDivider(
+                    color = pal.border.copy(alpha = 0.45f),
+                    modifier = Modifier.padding(start = 68.dp)
+                )
+                SettingsRowItem(
+                    icon = Icons.Default.Block,
+                    iconBg = Color(0xFFE57373),
+                    title = "Contactos bloqueados",
+                    subtitle = if (state.blockedPeers.isEmpty()) "Nadie bloqueado" else "${state.blockedPeers.size} bloqueado${if (state.blockedPeers.size == 1) "" else "s"}",
+                    onClick = { viewModel.openBlockedPeers() },
+                    testTag = "settings_blocked_peers_row"
+                )
+                HorizontalDivider(
+                    color = pal.border.copy(alpha = 0.45f),
+                    modifier = Modifier.padding(start = 68.dp)
+                )
+                SettingsRowItem(
+                    icon = Icons.Default.PrivacyTip,
+                    iconBg = Color(0xFF4DB6AC),
+                    title = "Política de privacidad",
+                    subtitle = "Sin internet, sin cuentas, sin recolección de datos",
+                    onClick = { runCatching { uriHandler.openUri("https://l3ib0r.github.io/Bluebl-Android/privacy.html") } },
+                    testTag = "settings_privacy_row"
                 )
             }
         }

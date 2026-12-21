@@ -26,12 +26,18 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.ChatBubble
 import androidx.compose.material.icons.rounded.People
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -56,10 +62,14 @@ fun PeersPane(
     onOpenChatClick: () -> Unit,
     onRefreshDiscoveryClick: () -> Unit = {},
     meshEnabled: Boolean = true,
-    onEnableMeshClick: () -> Unit = {}
+    onEnableMeshClick: () -> Unit = {},
+    blockedPeers: List<String> = emptyList(),
+    onBlockPeer: (String, String) -> Unit = { _, _ -> },
+    onUnblockPeer: (String) -> Unit = {}
 ) {
     val pal = LocalBlueBlPalette.current
     val highContrast = LocalHighContrast.current
+    var peerAction by remember { mutableStateOf<Peer?>(null) }
     val lastUserLine = recentLines.lastOrNull { it.kind == LineKind.Peer || it.kind == LineKind.Own }
 
     Box(
@@ -311,10 +321,12 @@ fun PeersPane(
                 }
             } else {
                 itemsIndexed(peers, key = { _, p -> p.id }) { _, peer ->
+                    val isBlocked = blockedPeers.contains(peer.id.lowercase())
                     GlassCard(
                         shape = RoundedCornerShape(16.dp),
                         modifier = Modifier
                             .fillMaxWidth()
+                            .clickable { peerAction = peer }
                             .testTag("peer_card_${peer.id}")
                     ) {
                         Row(
@@ -328,22 +340,82 @@ fun PeersPane(
                                 text = (if (peer.verified) "★ " else "") + peer.nickname,
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.SemiBold,
-                                color = pal.fg,
+                                color = if (isBlocked) pal.dim else pal.fg,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f)
                             )
                             Spacer(Modifier.width(12.dp))
-                            Box(
-                                modifier = Modifier
-                                    .size(10.dp)
-                                    .clip(CircleShape)
-                                    .background(Color(0xFF22C55E))
-                            )
+                            if (isBlocked) {
+                                Text(
+                                    text = "Bloqueado",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = pal.error,
+                                    modifier = Modifier.padding(end = 8.dp)
+                                )
+                            } else {
+                                Box(
+                                    modifier = Modifier
+                                        .size(10.dp)
+                                        .clip(CircleShape)
+                                        .background(Color(0xFF22C55E))
+                                )
+                            }
                         }
                     }
                 }
             }
+        }
+
+        peerAction?.let { peer ->
+            val isBlocked = blockedPeers.contains(peer.id.lowercase())
+            AlertDialog(
+                onDismissRequest = { peerAction = null },
+                containerColor = pal.bg,
+                titleContentColor = pal.fg,
+                textContentColor = pal.fg,
+                shape = RoundedCornerShape(24.dp),
+                title = { Text(peer.nickname) },
+                text = {
+                    Text(
+                        text = if (isBlocked) {
+                            "Este contacto está bloqueado: sus mensajes no se muestran y no avisan. ¿Quieres desbloquearlo?"
+                        } else {
+                            "Bloquearlo oculta sus mensajes del chat y silencia sus notificaciones en este dispositivo. Puedes desbloquearlo cuando quieras."
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = pal.dim
+                    )
+                },
+                confirmButton = {
+                    if (isBlocked) {
+                        TextButton(
+                            onClick = {
+                                onUnblockPeer(peer.id)
+                                peerAction = null
+                            },
+                            modifier = Modifier.testTag("peer_action_unblock_button")
+                        ) {
+                            Text("Desbloquear", color = pal.accent)
+                        }
+                    } else {
+                        TextButton(
+                            onClick = {
+                                onBlockPeer(peer.id, peer.nickname)
+                                peerAction = null
+                            },
+                            modifier = Modifier.testTag("peer_action_block_button")
+                        ) {
+                            Text("Bloquear", color = pal.error)
+                        }
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { peerAction = null }) {
+                        Text("Cancelar", color = pal.dim)
+                    }
+                }
+            )
         }
     }
 }

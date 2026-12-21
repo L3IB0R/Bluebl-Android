@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BatteryChargingFull
+import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DeleteSweep
@@ -210,10 +211,15 @@ fun BlueBlOverlayHost(
         }
 
         is ActiveOverlay.MessageActions -> {
+            val isPeerLine = overlay.line.kind == com.l3ib0r.bluebl.data.LineKind.Peer &&
+                overlay.line.senderId.isNotBlank()
             MessageActionsSheet(
                 line = overlay.line,
                 onDismiss = { viewModel.dismissOverlay() },
-                onReply = { viewModel.startReply(overlay.line) }
+                onReply = { viewModel.startReply(overlay.line) },
+                onBlock = if (isPeerLine) {
+                    { viewModel.blockPeer(overlay.line.senderId, overlay.line.sender) }
+                } else null
             )
         }
 
@@ -256,6 +262,67 @@ fun BlueBlOverlayHost(
                 dismissButton = {
                     TextButton(onClick = { viewModel.dismissOverlay() }) {
                         Text("Cancelar", color = pal.dim)
+                    }
+                }
+            )
+        }
+
+        ActiveOverlay.BlockedPeers -> {
+            AlertDialog(
+                onDismissRequest = { viewModel.dismissOverlay() },
+                containerColor = pal.bg,
+                titleContentColor = pal.fg,
+                textContentColor = pal.fg,
+                shape = RoundedCornerShape(24.dp),
+                icon = {
+                    Icon(
+                        imageVector = Icons.Default.Block,
+                        contentDescription = null,
+                        tint = pal.error,
+                        modifier = Modifier.size(28.dp)
+                    )
+                },
+                title = { Text("Contactos bloqueados") },
+                text = {
+                    if (state.blockedPeers.isEmpty()) {
+                        Text(
+                            text = "No has bloqueado a nadie. Mantén pulsado un mensaje o toca un dispositivo en Personas cerca para bloquearlo.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = pal.dim
+                        )
+                    } else {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            state.blockedPeers.forEach { id ->
+                                val label = state.peers.firstOrNull { it.id.equals(id, true) }?.nickname
+                                    ?: state.lines.lastOrNull { it.senderId.equals(id, true) && it.sender.isNotBlank() }?.sender
+                                    ?: id.take(8)
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .testTag("blocked_peer_row_${id.take(8)}"),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Text(
+                                        text = label,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = pal.fg,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    TextButton(
+                                        onClick = { viewModel.unblockPeer(id) },
+                                        modifier = Modifier.testTag("unblock_peer_button")
+                                    ) {
+                                        Text("Desbloquear", color = pal.accent)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { viewModel.dismissOverlay() }) {
+                        Text("Cerrar", color = pal.accent)
                     }
                 }
             )
@@ -666,7 +733,8 @@ private fun HealthRow(label: String, value: String) {
 private fun MessageActionsSheet(
     line: com.l3ib0r.bluebl.data.ChatLine,
     onDismiss: () -> Unit,
-    onReply: () -> Unit
+    onReply: () -> Unit,
+    onBlock: (() -> Unit)? = null
 ) {
     val pal = LocalBlueBlPalette.current
     val context = LocalContext.current
@@ -714,6 +782,22 @@ private fun MessageActionsSheet(
                 shape = RoundedCornerShape(14.dp)
             ) {
                 Text("Copiar texto", color = pal.accent)
+            }
+            if (onBlock != null) {
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(
+                    onClick = onBlock,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("message_block_button"),
+                    shape = RoundedCornerShape(14.dp),
+                    border = BorderStroke(1.dp, pal.error.copy(alpha = 0.7f))
+                ) {
+                    Text(
+                        text = "Bloquear a ${line.sender.ifBlank { "este contacto" }}",
+                        color = pal.error
+                    )
+                }
             }
         }
     }

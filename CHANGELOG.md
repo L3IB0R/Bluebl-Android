@@ -2,6 +2,39 @@
 
 Todas las versiones notables de BlueBl (Android).
 
+## [0.2.2] — 2026-12-21
+
+### Añadido
+
+- **Bloquear o silenciar contactos.** Mantén pulsado un mensaje o toca un
+  dispositivo en «Personas cerca» para bloquearlo; sus mensajes se ocultan del
+  chat y no generan notificaciones. Persistente y reversible desde Ajustes →
+  «Contactos bloqueados».
+- **Política de privacidad** en `docs/privacy.html` (publicada en GitHub Pages)
+  y accesible desde Ajustes.
+- **Kit de Google Play:** `docs/play/PLAY-STORE.md` (guía paso a paso) y
+  `docs/play/listing-es.md` (fichas, Data Safety, IARC, servicio en primer
+  plano), más assets de tienda (ícono 512×512, gráfico 1024×500 y capturas).
+- El CI compila y guarda el Android App Bundle (`bundleRelease`) en cada tag.
+
+### Cambiado
+
+- Se eliminó el permiso restringido `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`:
+  el botón de batería abre ahora la lista del sistema para que elijas BlueBl.
+- `android:allowBackup="false"` para que Android no respalde claves ni
+  historial en la nube.
+- `./gradlew :app:bundleRelease` disponible para el `.aab` de Play.
+- Versión 0.2.2 (`versionCode 4`).
+
+### Corregido
+
+- El propio dispositivo ya no aparece como contacto en «Personas cerca» cuando
+  su anuncio vuelve por la malla.
+- Al reabrir la app con historial guardado, el aviso «Chat sin internet listo»
+  ya no queda al final de la conversación.
+- Cuando un contacto vuelve a aparecer con su apodo, los mensajes antiguos que
+  mostraban solo su id se actualizan al nombre real.
+
 ## [0.2.1] — 2026-12-21
 
 ### Añadido

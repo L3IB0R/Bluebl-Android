@@ -1,7 +1,6 @@
 package com.l3ib0r.bluebl.net
 
 import android.Manifest
-import android.annotation.SuppressLint
 import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
@@ -40,23 +39,17 @@ object BackgroundPowerHelper {
         return isIgnoringBatteryOptimizations(context) && !isBackgroundRestricted(context)
     }
 
-    @SuppressLint("BatteryLife")
     fun launchBatteryAndBackgroundSettings(context: Context) {
         val pkgUri = Uri.parse("package:${context.packageName}")
         val candidates = buildList {
-            if (!isIgnoringBatteryOptimizations(context)) {
-                add(
-                    Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
-                        data = pkgUri
-                    }
-                )
-            }
+            // Sin el permiso REQUEST_IGNORE_BATTERY_OPTIMIZATIONS (restringido en Play):
+            // abrimos la lista del sistema para que la usuaria elija BlueBl.
+            add(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
             add(
                 Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
                     data = pkgUri
                 }
             )
-            add(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
         }
         launchFirstAvailable(context, candidates)
     }

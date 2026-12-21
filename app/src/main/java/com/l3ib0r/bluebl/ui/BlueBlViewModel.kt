@@ -61,6 +61,7 @@ sealed interface ActiveOverlay {
     data object NickEditor : ActiveOverlay
     data object DisconnectConfirm : ActiveOverlay
     data object ClearConfirm : ActiveOverlay
+    data object BlockedPeers : ActiveOverlay
     data object Pairing : ActiveOverlay
     data object Health : ActiveOverlay
     data class MessageActions(val line: ChatLine) : ActiveOverlay
@@ -92,6 +93,7 @@ data class BlueBlUiState(
     val radioChecks: List<RadioCheck> = emptyList(),
     val meshDiagnostics: MeshDiagnostics = MeshDiagnostics(),
     val verifiedPeers: List<String> = emptyList(),
+    val blockedPeers: List<String> = emptyList(),
     val sendOnEnter: Boolean = true,
     val pairingUrl: String = "",
     val pairingFingerprint: String = "",
@@ -137,9 +139,10 @@ class BlueBlViewModel(application: Application) : AndroidViewModel(application) 
         }
         viewModelScope.launch(Dispatchers.IO) {
             val savedLines = chatStore.load()
+                .filterNot { it.kind == LineKind.System && it.text == "Chat sin internet listo" }
             if (savedLines.isNotEmpty()) {
                 _uiState.update { st ->
-                    st.copy(lines = (savedLines + st.lines).takeLast(2000))
+                    st.copy(lines = savedLines.takeLast(2000))
                 }
             }
         }
@@ -192,6 +195,7 @@ class BlueBlViewModel(application: Application) : AndroidViewModel(application) 
             radioReady = ready,
             radioChecks = checks,
             verifiedPeers = config.verifiedPeers,
+            blockedPeers = config.blockedPeers,
             sendOnEnter = config.sendOnEnter,
             pairingFingerprint = Pairing.formatFingerprint(Pairing.fingerprint(identity.noisePublic()))
         )
@@ -342,6 +346,91 @@ class BlueBlViewModel(application: Application) : AndroidViewModel(application) 
 
     fun openClearConfirm() {
         _uiState.update { it.copy(overlay = ActiveOverlay.ClearConfirm) }
+    }
+
+    fun openBlockedPeers() {
+        _uiState.update { it.copy(overlay = ActiveOverlay.BlockedPeers) }
+    }
+
+    /** Bloquea localmente a un contacto: oculta sus mensajes y silencia sus notificaciones. */
+    fun blockPeer(peerId: String, nickname: String) {
+        val id = peerId.trim().lowercase()
+        if (id.isEmpty()) return
+        val label = nickname.ifBlank { labelForPeer(id) }
+        if (config.blockedPeers.contains(id)) {
+            _uiState.update { it.copy(overlay = null) }
+            return
+        }
+        config = config.copy(blockedPeers = (config.blockedPeers + id).distinct())
+        repo.saveConfig(config)
+        historyGeneration.incrementAndGet()
+        _uiState.update { st ->
+            st.copy(
+                blockedPeers = config.blockedPeers,
+                lines = st.lines.filterNot { it.senderId.equals(id, ignoreCase = true) },
+                replyTo = st.replyTo?.takeIf { !it.senderId.equals(id, ignoreCase = true) },
+                overlay = null
+            )
+        }
+        pushSystem("Bloqueaste a $label. Sus mensajes no se mostrarán.")
+    }
+
+    fun unblockPeer(peerId: String) {
+        val id = peerId.trim().lowercase()
+        if (!config.blockedPeers.contains(id)) {
+            _uiState.update { it.copy(overlay = null) }
+            return
+        }
+        val label = labelForPeer(id)
+        config = config.copy(blockedPeers = config.blockedPeers.filterNot { it == id })
+        repo.saveConfig(config)
+        _uiState.update { st ->
+            st.copy(
+                blockedPeers = config.blockedPeers,
+                overlay = if (st.overlay is ActiveOverlay.BlockedPeers) null else st.overlay
+            )
+        }
+        pushSystem("Desbloqueaste a $label.")
+    }
+
+    /** Si un peer aparece con apodo, corrige mensajes antiguos guardados solo con su id. */
+    private fun renamePeerLines(peerId: String, nickname: String) {
+        if (nickname.isBlank()) return
+        var changed = false
+        var snapshot: List<ChatLine> = emptyList()
+        _uiState.update { st ->
+            val updated = st.lines.map { line ->
+                if (line.kind == LineKind.Peer &&
+                    line.senderId.equals(peerId, ignoreCase = true) &&
+                    line.sender != nickname
+                ) {
+                    changed = true
+                    line.copy(sender = nickname)
+                } else {
+                    line
+                }
+            }
+            if (changed) {
+                snapshot = updated
+                st.copy(lines = updated)
+            } else {
+                st
+            }
+        }
+        if (!changed) return
+        val generation = historyGeneration.get()
+        viewModelScope.launch(Dispatchers.IO) {
+            historyMutex.withLock {
+                if (generation == historyGeneration.get()) chatStore.save(snapshot)
+            }
+        }
+    }
+
+    private fun labelForPeer(id: String): String {
+        val st = _uiState.value
+        return st.peers.firstOrNull { it.id.equals(id, ignoreCase = true) }?.nickname
+            ?: st.lines.lastOrNull { it.senderId.equals(id, ignoreCase = true) && it.sender.isNotBlank() }?.sender
+            ?: id.take(8)
     }
 
     /** Borra los mensajes de la pantalla y el historial guardado, con aviso previo. */
@@ -752,6 +841,7 @@ class BlueBlViewModel(application: Application) : AndroidViewModel(application) 
     private fun handleMeshEvent(event: MeshEvent) {
         when (event) {
             is MeshEvent.PeerJoined -> {
+                if (event.id.equals(identity.peerIdHex(), ignoreCase = true)) return
                 val existingIdx = _uiState.value.peers.indexOfFirst { it.id == event.id }
                 if (existingIdx < 0) {
                     val newPeer = Peer(
@@ -787,6 +877,7 @@ class BlueBlViewModel(application: Application) : AndroidViewModel(application) 
                         )
                     }
                 }
+                renamePeerLines(event.id, event.nickname)
             }
             is MeshEvent.PeerLeft -> {
                 val leaving = _uiState.value.peers.firstOrNull { it.id == event.id }
@@ -805,6 +896,7 @@ class BlueBlViewModel(application: Application) : AndroidViewModel(application) 
             }
             is MeshEvent.Message -> {
                 if (event.from == identity.peerIdHex()) return
+                if (config.blockedPeers.contains(event.from.lowercase())) return
                 if (event.channel != null && event.channel != GENERAL_CHANNEL) return
                 val senderName = _uiState.value.peers.firstOrNull { it.id == event.from }?.nickname
                     ?: event.nick?.takeIf { it.isNotEmpty() }

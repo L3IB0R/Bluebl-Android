@@ -22,7 +22,8 @@ data class AppConfig(
     val highContrast: Boolean = false,
     val reduceMotion: Boolean = false,
     val sendOnEnter: Boolean = true,
-    val verifiedPeers: List<String> = emptyList()
+    val verifiedPeers: List<String> = emptyList(),
+    val blockedPeers: List<String> = emptyList()
 ) {
     companion object {
         fun defaultNick(): String {
@@ -68,6 +69,9 @@ class ConfigRepository(private val filesDir: File) {
                 "verified_peers" -> cfg = cfg.copy(
                     verifiedPeers = value.split(',').map { it.trim().lowercase() }.filter { it.isNotEmpty() }
                 )
+                "blocked_peers" -> cfg = cfg.copy(
+                    blockedPeers = value.split(',').map { it.trim().lowercase() }.filter { it.isNotEmpty() }
+                )
             }
         }
         return cfg
@@ -89,6 +93,7 @@ class ConfigRepository(private val filesDir: File) {
                 appendLine("reduce_motion=${config.reduceMotion}")
                 appendLine("send_on_enter=${config.sendOnEnter}")
                 appendLine("verified_peers=${config.verifiedPeers.joinToString(",")}")
+                appendLine("blocked_peers=${config.blockedPeers.joinToString(",")}")
             }
             configFile.writeText(body)
         }

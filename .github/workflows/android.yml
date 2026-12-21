@@ -60,7 +60,7 @@ jobs:
               echo "keyPassword=$KEY_PASSWORD"
             } > keystore.properties
           fi
-          ./gradlew :app:assembleRelease --console=plain
+          ./gradlew :app:assembleRelease :app:bundleRelease --console=plain
           if [ -n "$KEYSTORE_BASE64" ]; then
             APKSIGNER=$(find "${ANDROID_SDK_ROOT:-$ANDROID_HOME}" -path "*/build-tools/*/apksigner" | sort | tail -1)
             "$APKSIGNER" verify --print-certs app/build/outputs/apk/release/app-release.apk
@@ -74,6 +74,13 @@ jobs:
         with:
           name: bluebl-debug
           path: app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Guardar App Bundle de release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@v4
+        with:
+          name: bluebl-release-aab
+          path: app/build/outputs/bundle/release/app-release.aab
 
       - name: Publicar release firmada en GitHub
         if: startsWith(github.ref, 'refs/tags/v') && steps.release_build.outputs.signed == 'true'
