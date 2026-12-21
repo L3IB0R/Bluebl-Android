@@ -4,15 +4,15 @@ plugins {
 }
 
 android {
-    namespace = "com.example"
+    namespace = "com.l3ib0r.bluebl"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.aistudio.bluebl.k7m9qx"
+        applicationId = "com.l3ib0r.bluebl"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -74,12 +74,11 @@ dependencies {
     implementation(libs.androidx.material3)
     implementation(libs.androidx.material.icons.extended)
     implementation(libs.bouncycastle.prov)
-    // QR / Camera dependencies removed (pairing/QR disabled):
-    // implementation(libs.zxing.core)
-    // implementation(libs.androidx.camera.core)
-    // implementation(libs.androidx.camera.camera2)
-    // implementation(libs.androidx.camera.lifecycle)
-    // implementation(libs.androidx.camera.view)
+    implementation(libs.zxing.core)
+    implementation(libs.androidx.camera.core)
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.view)
 
     testImplementation(libs.junit)
     debugImplementation(libs.androidx.ui.tooling)

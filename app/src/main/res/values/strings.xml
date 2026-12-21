@@ -6,4 +6,8 @@
     <string name="node_service_notification_title">BlueBl · Malla Bluetooth activa</string>
     <string name="node_service_notification_text">Buscando personas cerca sin internet</string>
     <string name="mesh_notification_action_stop">Apagar</string>
+    <string name="messages_channel_name">Mensajes nuevos</string>
+    <string name="messages_channel_desc">Avisos de mensajes que llegan por la malla Bluetooth cuando la app está en segundo plano</string>
+    <string name="messages_reply_action">Responder</string>
+    <string name="messages_reply_hint">Responder por BlueBl…</string>
 </resources>
