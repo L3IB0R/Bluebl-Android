@@ -35,7 +35,7 @@ FUNCIONES
 • 42 temas, fondos, tamaño de letra y diseño adaptado a tablet.
 
 PRIVACIDAD
-BlueBl no recolecta datos, no tiene anuncios ni rastreadores y no requiere registro. El historial, las claves y los ajustes se quedan solo en tu teléfono; al desinstalar la app se borran. La cámara solo se usa para escanear códigos QR de emparejamiento y el Bluetooth solo para la malla cercana.
+BlueBl no recolecta datos, no tiene anuncios ni rastreadores y no requiere registro. El historial, las claves y los ajustes se quedan solo en tu teléfono; al desinstalar la app se borran. No usa cámara. El Bluetooth se usa solo para la malla cercana.
 
 Política de privacidad: https://l3ib0r.github.io/Bluebl-Android/privacy.html
 Código fuente (MIT): https://github.com/L3IB0R/Bluebl-Android
@@ -46,7 +46,7 @@ BlueBl es una implementación independiente y no está afiliada a otras apps de 
 ## Notas de la versión (máx. 500 caracteres)
 
 ```
-Primera versión en Play. Chat por Bluetooth sin internet: emparejamiento por QR firmado, historial persistente, notificaciones con respuesta rápida, búsqueda, bloqueo de contactos y salud de la malla.
+Primera versión en Play. Chat por Bluetooth sin internet: verificación por huella digital, historial persistente, notificaciones con respuesta rápida, búsqueda, bloqueo de contactos y salud de la malla.
 ```
 
 ## Categoría y etiquetas
@@ -65,7 +65,7 @@ Primera versión en Play. Chat por Bluetooth sin internet: emparejamiento por QR
 - ¿Tu app recopila o comparte datos de usuario? **No.**
 - ¿Los datos están cifrados en tránsito? No aplica (no se recopilan datos).
 - ¿Pueden solicitarse datos para eliminar? **No aplica**; los datos locales se borran desde la app o al desinstalar.
-- Cámara: se usa en el dispositivo solo para escanear QR; no se almacena ni se comparte.
+- Cámara: no se usa ni se solicita.
 - Historial/claves/ajustes: se procesan localmente y nunca salen del dispositivo.
 
 ### Servicio en primer plano (`connectedDevice`)
@@ -88,7 +88,6 @@ Primera versión en Play. Chat por Bluetooth sin internet: emparejamiento por QR
 ### Permisos sensibles / declaraciones
 
 - `BLUETOOTH_SCAN` con `neverForLocation`: justificar como búsqueda de dispositivos BLE cercanos para la malla; no se usa para ubicación.
-- `CAMERA`: solo escaneo de QR de emparejamiento.
 - `POST_NOTIFICATIONS`: avisos de mensajes y del servicio en primer plano.
 - No se solicita `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`; la app solo abre los ajustes del sistema si el usuario quiere desactivar optimizaciones.
 

@@ -8,8 +8,8 @@
 - **Malla real (TTL + deduplicación).** Cada dispositivo reenvía los paquetes públicos de difusión que recibe mientras les quede TTL, deduplicando ecos por `(emisor, timestamp, payload)`.
 - **Identidad y firmas Ed25519 + X25519.** Identidad persistente por dispositivo; el peer ID de 16 caracteres hex se deriva de los primeros 8 bytes del SHA-256 de la clave pública X25519 (Noise).
 - **Compatibilidad de protocolo por el aire.** Cabeceras v1/v2, compresión raw-deflate con protección contra bombas deflate, padding PKCS#7 determinista (256/512/1024/2048 B), anuncios TLV y fragmentación/reensamblado de paquetes grandes.
-- **Un solo canal (`#general`).** Chat público en tiempo real con soporte de comandos estilo IRC (`/nick`, `/me`, `/who`, `/peers`, `/theme`, `/density`, `/clear`, `/deps`, `/pair`, `/fp`, `/accept`, `/nodo`, `/salud`, `/help`).
-- **Emparejamiento QR (`bitchat://verify` y `BB1|`) + huellas digitales.** Genera códigos QR firmados con Ed25519 (vigencia de 5 minutos), escanea QRs con CameraX + ZXing, o compara huellas SHA-256 4x4 para verificar contactos (`★`).
+- **Un solo canal (`#general`).** Chat público en tiempo real con soporte de comandos estilo IRC (`/nick`, `/me`, `/who`, `/peers`, `/theme`, `/density`, `/clear`, `/deps`, `/fp`, `/accept`, `/nodo`, `/salud`, `/help`).
+- **Huellas digitales para verificar contactos.** Compara huellas SHA-256 4x4 para confirmar la identidad de un dispositivo cercano y marcarlo como verificado (`★`) con `/fp` y `/accept`.
 - **Historial persistente.** Los mensajes de `#general` sobreviven al cierre de la app (máx. 500 líneas, guardadas en el almacenamiento privado).
 - **Borrar conversación.** Botón de papelera en el chat y opción «Borrar conversación» en Ajustes (con confirmación) para vaciar `#general` y su historial; también con `/clear`.
 - **Bloquear o silenciar contactos.** Mantén pulsado un mensaje o toca un dispositivo en «Personas cerca» para bloquearlo: sus mensajes se ocultan del chat y no generan notificaciones. Se gestiona y desbloquea desde Ajustes → «Contactos bloqueados».
@@ -59,6 +59,11 @@ La versión actual es **0.2.2** (`versionCode 4`). Consulta el
 
 - **[bitchat](https://github.com/permissionlesstech/bitchat)** (Swift) y **[bitchat-android](https://github.com/permissionlesstech/bitchat-android)** (Kotlin) — **inspiración** de este proyecto: el concepto de chat en malla por Bluetooth Low Energy sin internet, la estética de canal IRC (`#general`, `/nick`, `/me`, `/who`…), las cabeceras de paquete y los UUIDs de servicio/característica con los que BlueBl busca ser compatible por el aire. BlueBl es una reimplementación independiente, **no** un fork: no comparte código con ellos.
 - **[apkExtractor](https://github.com/axxapy/apkExtractor)** (axxapy, MIT) — herramienta usada para **extraer el APK desde el dispositivo** y publicarlo con su nombre en los [releases](https://github.com/L3IB0R/Bluebl-Android/releases).
+
+## Licencia
+
+MIT
+-Android/releases).
 
 ## Licencia
 

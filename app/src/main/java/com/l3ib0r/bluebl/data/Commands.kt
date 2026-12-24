@@ -11,7 +11,6 @@ sealed interface Command {
     data object Clear : Command
     data object Peers : Command
     data object Deps : Command
-    data class Pair(val arg: String = "") : Command
     data class Fp(val name: String) : Command
     data class Accept(val name: String) : Command
     data object Node : Command
@@ -39,7 +38,6 @@ object Commands {
             "clear" -> Command.Clear
             "peers", "nicks" -> Command.Peers
             "deps", "doctor" -> Command.Deps
-            "pair", "qr" -> Command.Pair(args)
             "fp", "huella" -> Command.Fp(args)
             "accept", "aceptar" -> Command.Accept(args)
             "nodo", "node", "relay" -> Command.Node
@@ -52,7 +50,6 @@ object Commands {
         "/nick NOMBRE" to "Cambiar tu nombre visible en el chat",
         "/me ACCIÓN" to "Enviar acción en tercera persona",
         "/who · /peers" to "Ver dispositivos cercanos disponibles",
-        "/pair" to "Mostrar tu QR de emparejamiento y escanear el de otra persona",
         "/fp [apodo]" to "Ver tu huella digital o la de un dispositivo cercano",
         "/accept APODO" to "Marcar como verificado (★) tras comparar la huella",
         "/salud" to "Ver salud de la malla: enlaces, paquetes y reconexiones",

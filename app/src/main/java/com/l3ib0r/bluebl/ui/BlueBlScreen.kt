@@ -130,7 +130,7 @@ import kotlinx.coroutines.launch
 
 private val SLASH_SUGGESTIONS = listOf(
     "/nick ", "/who", "/theme", "/clear", "/help",
-    "/pair", "/fp", "/accept ", "/salud", "/nodo"
+    "/fp", "/accept ", "/salud", "/nodo"
 )
 
 @OptIn(ExperimentalLayoutApi::class)

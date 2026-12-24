@@ -2,6 +2,15 @@
 
 Todas las versiones notables de BlueBl (Android).
 
+## [0.2.3] — 2026-12-22
+
+### Cambiado
+
+- **Emparejamiento QR retirado por completo.** Se eliminó la opción de mostrar/escanear QR y el flujo de cámara para hacerlo más simple y privado.
+- **Sin permiso de cámara.** BlueBl ya no solicita `CAMERA` ni incluye dependencias de CameraX/ZXing.
+- **Verificación por huella digital.** La confirmación de contactos se mantiene con `/fp` y `/accept`, comparando la huella en pantalla.
+- Capturas de tienda renovadas con bandas de presentación para Play Store.
+
 ## [0.2.2] — 2026-12-21
 
 ### Añadido

@@ -62,7 +62,7 @@ sealed interface ActiveOverlay {
     data object DisconnectConfirm : ActiveOverlay
     data object ClearConfirm : ActiveOverlay
     data object BlockedPeers : ActiveOverlay
-    data object Pairing : ActiveOverlay
+
     data object Health : ActiveOverlay
     data class MessageActions(val line: ChatLine) : ActiveOverlay
 }
@@ -95,8 +95,6 @@ data class BlueBlUiState(
     val verifiedPeers: List<String> = emptyList(),
     val blockedPeers: List<String> = emptyList(),
     val sendOnEnter: Boolean = true,
-    val pairingUrl: String = "",
-    val pairingFingerprint: String = "",
     val searchOpen: Boolean = false,
     val searchQuery: String = "",
     val replyTo: ChatLine? = null,
@@ -197,7 +195,6 @@ class BlueBlViewModel(application: Application) : AndroidViewModel(application) 
             verifiedPeers = config.verifiedPeers,
             blockedPeers = config.blockedPeers,
             sendOnEnter = config.sendOnEnter,
-            pairingFingerprint = Pairing.formatFingerprint(Pairing.fingerprint(identity.noisePublic()))
         )
     }
 
@@ -582,9 +579,6 @@ class BlueBlViewModel(application: Application) : AndroidViewModel(application) 
                 refreshRadioDiagnostics()
                 openRadioDeps()
             }
-            is Command.Pair -> {
-                openPairing()
-            }
             is Command.Fp -> {
                 showFingerprint(cmd.name)
             }
@@ -611,43 +605,9 @@ class BlueBlViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    fun openPairing() {
-        val url = Pairing.buildVerifyUrl(
-            identity = identity,
-            nickname = _uiState.value.nickname,
-            tsSecs = System.currentTimeMillis() / 1000
-        )
-        _uiState.update { it.copy(pairingUrl = url, overlay = ActiveOverlay.Pairing) }
-    }
-
-    fun regeneratePairingQr() {
-        val url = Pairing.buildVerifyUrl(
-            identity = identity,
-            nickname = _uiState.value.nickname,
-            tsSecs = System.currentTimeMillis() / 1000
-        )
-        _uiState.update { it.copy(pairingUrl = url) }
-    }
-
     fun openHealth() {
         refreshRadioDiagnostics()
         _uiState.update { it.copy(overlay = ActiveOverlay.Health) }
-    }
-
-    /** Procesa un QR escaneado con la cámara: valida firma/frescura y verifica al contacto. */
-    fun handleScannedQr(raw: String) {
-        val nowSecs = System.currentTimeMillis() / 1000
-        Pairing.parseVerifyUrl(raw, nowSecs)
-            .onSuccess { contact ->
-                markVerified(contact.id)
-                _uiState.update { it.copy(overlay = null) }
-                val fp = Pairing.fingerprintFromHex(contact.noisePublic)
-                val fpOneLine = fp?.let { Pairing.formatFingerprint(it).replace("\n", " ") }.orEmpty()
-                pushSystem("★ QR válido de ${contact.nickname} (${contact.id.take(8)}). Huella: $fpOneLine")
-            }
-            .onFailure { err ->
-                pushError("QR no válido: ${err.message ?: "error desconocido"}")
-            }
     }
 
     private fun showFingerprint(nameArg: String) {

@@ -1,163 +1,88 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Política de privacidad · BlueBl</title>
-  <meta name="description" content="BlueBl no tiene internet, no tiene cuentas y no recolecta datos. Todo ocurre en tu dispositivo y por Bluetooth cercano.">
   <style>
-    :root {
-      --bg: #0b1020;
-      --card: #121a33;
-      --fg: #eef3ff;
-      --dim: #a9b6d6;
-      --accent: #7c9cff;
-      --accent2: #4dd6c1;
-      --border: rgba(124, 156, 255, 0.28);
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: radial-gradient(1200px 600px at 15% -10%, #1d2b5e 0%, var(--bg) 55%) fixed;
-      color: var(--fg);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      line-height: 1.65;
-    }
-    main {
-      max-width: 820px;
-      margin: 0 auto;
-      padding: 40px 20px 72px;
-    }
-    header {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      margin-bottom: 26px;
-    }
-    .logo {
-      width: 54px;
-      height: 54px;
-      border-radius: 16px;
-      background: linear-gradient(135deg, #6f86ff, #45d5bd);
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 22px;
-      color: #0b1020;
-      box-shadow: 0 10px 30px rgba(77, 214, 193, 0.25);
-    }
-    h1 { font-size: 1.85rem; line-height: 1.2; margin: 0; }
-    .sub { color: var(--dim); margin: 4px 0 0; font-size: 0.95rem; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 22px 24px;
-      margin: 18px 0;
-    }
-    h2 { font-size: 1.18rem; margin: 0 0 8px; color: var(--accent); }
-    p, li { color: var(--fg); }
-    ul { padding-left: 1.2em; margin: 8px 0; }
-    li { margin: 6px 0; }
-    strong { color: #ffffff; }
-    .pill {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      color: var(--accent2);
-      font-size: 0.8rem;
-      margin-bottom: 14px;
-    }
-    a { color: var(--accent2); }
-    footer { color: var(--dim); font-size: 0.88rem; margin-top: 28px; }
-    .en { border-style: dashed; }
-    .en h2 { color: var(--accent2); }
+    :root { --bg:#f4f9fd; --fg:#102033; --muted:#4a6078; --card:#ffffff; --accent:#2aa6b5; --line:#d7e6f3; }
+    body { margin:0; font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--fg); }
+    main { max-width:860px; margin:0 auto; padding:32px 20px 56px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:28px; box-shadow:0 8px 24px rgba(16,32,51,.05); }
+    h1 { margin:0 0 6px; font-size:2rem; }
+    h2 { margin-top:28px; font-size:1.2rem; }
+    p, li { color:var(--fg); }
+    .muted, .meta { color:var(--muted); }
+    code { background:#eef6fb; padding:1px 5px; border-radius:6px; }
+    a { color:#0b6f86; }
+    .pill { display:inline-block; background:#e8f7f8; color:#0f6f7a; border:1px solid #bfe8ea; padding:4px 10px; border-radius:999px; font-size:.9rem; margin:0 6px 6px 0; }
+    hr { border:0; border-top:1px solid var(--line); margin:28px 0; }
   </style>
 </head>
 <body>
-<main>
-  <header>
-    <div class="logo" aria-hidden="true">BB</div>
-    <div>
-      <h1>Política de privacidad de BlueBl</h1>
-      <p class="sub">Última actualización: 21 de diciembre de 2026</p>
+  <main>
+    <div class="card">
+      <p class="meta">BlueBl · com.l3ib0r.bluebl</p>
+      <h1>Política de privacidad</h1>
+      <p class="meta"><strong>Última actualización:</strong> 22 de diciembre de 2026</p>
+      <p>
+        <span class="pill">Sin internet</span>
+        <span class="pill">Sin cuentas</span>
+        <span class="pill">Sin anuncios</span>
+        <span class="pill">Sin rastreadores</span>
+        <span class="pill">Sin cámara</span>
+      </p>
+
+      <p>BlueBl es una app de chat en malla por Bluetooth LE. Su diseño es local y privado: <strong>no usa internet</strong>, no crea cuentas y no depende de servidores.</p>
+
+      <h2>1. Datos que recopilamos</h2>
+      <p><strong>No recopilamos datos personales.</strong> BlueBl no envía tu información a servidores propios ni de terceros, porque la app no tiene permiso de internet.</p>
+
+      <h2>2. Datos que se guardan en tu dispositivo</h2>
+      <p>Para funcionar, BlueBl guarda <strong>solo en tu teléfono</strong> (almacenamiento privado de la app):</p>
+      <ul>
+        <li>tu apodo y ajustes (tema, fuente, tamaño, densidad),</li>
+        <li>el historial local del chat (hasta los últimos 500 mensajes),</li>
+        <li>tu identidad criptográfica local (claves) para identificarte en la malla,</li>
+        <li>la lista de contactos verificados o bloqueados que tú eliges.</li>
+      </ul>
+      <p>Estos datos no salen de tu dispositivo. Se eliminan al desinstalar la app o al borrar sus datos. La copia de seguridad en la nube está desactivada (<code>allowBackup=false</code>).</p>
+
+      <h2>3. Bluetooth y ubicación</h2>
+      <p>BlueBl usa <strong>Bluetooth LE</strong> para descubrir dispositivos cercanos y enviar mensajes por la malla local.</p>
+      <ul>
+        <li>En Android 12 o superior se usan permisos de Bluetooth cercano (<em>dispositivos cercanos</em>).</li>
+        <li>En Android 11 o anterior el sistema exige el permiso de ubicación para escanear Bluetooth; BlueBl lo solicita solo por ese requisito del sistema y declara <code>neverForLocation</code>.</li>
+      </ul>
+      <p><strong>BlueBl no obtiene ni guarda tu ubicación GPS.</strong></p>
+
+      <h2>4. Cámara</h2>
+      <p>BlueBl <strong>no solicita permiso de cámara</strong> y no accede a la cámara. La verificación de contactos se hace comparando huellas digitales en pantalla.</p>
+
+      <h2>5. Mensajes y otros usuarios</h2>
+      <p>Los mensajes se transmiten a dispositivos cercanos por Bluetooth LE y pueden ser retransmitidos por otros nodos de la malla local para alcanzar más lejos. No pasan por servidores. Como en cualquier chat cercano, evita compartir información sensible con desconocidos.</p>
+
+      <h2>6. Permisos</h2>
+      <ul>
+        <li><code>BLUETOOTH_SCAN</code> / <code>BLUETOOTH_ADVERTISE</code> / <code>BLUETOOTH_CONNECT</code> (y equivalentes antiguos): descubrir y conectar por malla BLE.</li>
+        <li><code>POST_NOTIFICATIONS</code>: avisarte de mensajes cuando la app está en segundo plano.</li>
+        <li><code>FOREGROUND_SERVICE_CONNECTED_DEVICE</code>: mantener la malla activa con un servicio visible.</li>
+      </ul>
+
+      <h2>7. Menores, anuncios y análisis</h2>
+      <p>BlueBl no contiene anuncios, no incluye analítica de terceros y no hace seguimiento. No recopilamos deliberadamente datos de menores.</p>
+
+      <h2>8. Seguridad</h2>
+      <p>Los mensajes públicos viajan por la malla local. La identidad usa claves criptográficas locales y puedes verificar contactos comparando huellas digitales. Aun así, ningún sistema inalámbrico es perfecto: usa la app con criterio.</p>
+
+      <h2>9. Cambios y contacto</h2>
+      <p>Si esta política cambia, se actualizará en esta misma página con una nueva fecha.</p>
+      <p>Contacto: <a href="https://github.com/L3IB0R/Bluebl-Android/issues">https://github.com/L3IB0R/Bluebl-Android/issues</a></p>
+
+      <hr>
+      <h2>Resumen (English)</h2>
+      <p>BlueBl has <strong>no internet permission</strong>, no accounts, no servers, no analytics, no ads, and <strong>no camera permission</strong>. It does not collect or share personal data. Chat history (last 500 messages), keys and settings stay in the app's private storage on your device and are removed on uninstall; cloud backup is disabled. Bluetooth LE is used for the local mesh and the foreground service keeps it alive with a persistent notification. Messages are broadcast over the local BLE mesh and may be relayed to nearby peers. Contact: <a href="https://github.com/L3IB0R/Bluebl-Android/issues">GitHub Issues</a>.</p>
     </div>
-  </header>
-
-  <span class="pill">Resumen: no recolectamos nada. Punto.</span>
-
-  <div class="card">
-    <h2>1. Quiénes somos</h2>
-    <p>BlueBl es una aplicación de chat para Android desarrollada por <strong>L3IB0R</strong> como software libre bajo licencia MIT. Su código fuente está disponible en <a href="https://github.com/L3IB0R/Bluebl-Android">github.com/L3IB0R/Bluebl-Android</a>.</p>
-  </div>
-
-  <div class="card">
-    <h2>2. Sin internet, sin cuentas, sin servidores</h2>
-    <p>BlueBl <strong>no solicita el permiso de internet</strong> y no puede conectarse a la red. No hay registro, inicio de sesión, perfiles en la nube, analítica, publicidad ni rastreadores de terceros. Nadie —tampoco el desarrollador— recibe tus mensajes, tu identidad ni datos de uso.</p>
-  </div>
-
-  <div class="card">
-    <h2>3. Qué datos se guardan y dónde</h2>
-    <p>Toda la información se guarda <strong>solo en el almacenamiento privado de tu dispositivo</strong> y no sale de él:</p>
-    <ul>
-      <li><strong>Identidad:</strong> claves criptográficas Ed25519 y X25519 generadas localmente para firmar y cifrar la conversación, más tu apodo y tu huella pública.</li>
-      <li><strong>Historial del chat:</strong> los últimos 500 mensajes de <code>#general</code>, para que sigan ahí al reabrir la app. Puedes borrarlos en cualquier momento desde la papelera del chat o en Ajustes → «Borrar conversación».</li>
-      <li><strong>Ajustes:</strong> tema, fondo, densidad, tamaño de letra, contactos verificados y contactos bloqueados.</li>
-    </ul>
-    <p>Al desinstalar la aplicación, Android elimina todos estos datos. Las copias de seguridad en la nube están desactivadas.</p>
-  </div>
-
-  <div class="card">
-    <h2>4. Bluetooth y Bluetooth Low Energy</h2>
-    <p>BlueBl usa Bluetooth Low Energy para descubrir dispositivos cercanos, anunciarse y enviar mensajes en malla. Para que la malla funcione en segundo plano, la app mantiene un <strong>servicio en primer plano</strong> visible con una notificación persistente que puedes apagar en cualquier momento.</p>
-    <p>Los mensajes de <code>#general</code> se difunden a los dispositivos BlueBl o compatibles que estén cerca y pueden ser reenviados por otros nodos mientras quede tiempo de vida (TTL). Los datos que viajan por la malla son los mensajes que decides enviar, tu apodo público, tu identificador de peer y tus claves públicas. Los mensajes directos/cifrados del protocolo, si se usan, se protegen con Noise; <code>#general</code> es un canal público por diseño.</p>
-    <p>No derivamos tu ubicación del Bluetooth: el escaneo declara <code>neverForLocation</code>. En Android 11 o anterior se pide permiso de ubicación solo porque el sistema lo exige para escanear BLE.</p>
-  </div>
-
-  <div class="card">
-    <h2>5. Cámara</h2>
-    <p>La cámara se usa <strong>únicamente</strong> para escanear el código QR de emparejamiento (<code>bitchat://verify</code>) de otra persona. El escaneo ocurre en el dispositivo, no se guardan fotos ni video y no se envía ninguna imagen a ningún lado. Puedes usar BlueBl sin conceder este permiso.</p>
-  </div>
-
-  <div class="card">
-    <h2>6. Notificaciones</h2>
-    <p>Si lo permites, BlueBl avisa de mensajes nuevos cuando está en segundo plano y permite responder desde la propia notificación. Puedes desactivar las notificaciones en los ajustes de Android.</p>
-  </div>
-
-  <div class="card">
-    <h2>7. Control y moderación local</h2>
-    <p>Como no hay servidores, el control depende de ti: puedes <strong>bloquear o silenciar contactos</strong> (sus mensajes se ocultan y no generan notificaciones), borrar toda la conversación y su historial, cambiar tu apodo, apagar la malla o desinstalar la app.</p>
-  </div>
-
-  <div class="card">
-    <h2>8. Permisos y para qué se usan</h2>
-    <ul>
-      <li><code>BLUETOOTH_SCAN</code>, <code>BLUETOOTH_CONNECT</code>, <code>BLUETOOTH_ADVERTISE</code> (y los permisos heredados de Bluetooth/ubicación en Android 11 o anterior): buscar, anunciar y conectar con nodos BlueBl cercanos.</li>
-      <li><code>FOREGROUND_SERVICE</code> y <code>FOREGROUND_SERVICE_CONNECTED_DEVICE</code>: mantener la malla activa en segundo plano con notificación visible.</li>
-      <li><code>POST_NOTIFICATIONS</code>: avisar de mensajes nuevos y del servicio activo.</li>
-      <li><code>CAMERA</code>: escanear el QR de emparejamiento.</li>
-    </ul>
-    <p>No se pide acceso a contactos, archivos, micrófono, ubicación en Android 12+ ni internet.</p>
-  </div>
-
-  <div class="card">
-    <h2>9. Menores</h2>
-    <p>BlueBl no está dirigida a menores de 13 años. No recolectamos datos de nadie, tampoco de menores.</p>
-  </div>
-
-  <div class="card">
-    <h2>10. Cambios y contacto</h2>
-    <p>Si esta política cambia, actualizaremos la fecha de arriba y la publicaremos en esta misma URL. Para dudas o reportes de privacidad, abre un issue en <a href="https://github.com/L3IB0R/Bluebl-Android/issues">github.com/L3IB0R/Bluebl-Android/issues</a>.</p>
-    <p>Esta página está alojada en GitHub Pages; GitHub puede registrar solicitudes ordinarias del servidor según su propia política de privacidad, como cualquier sitio web.</p>
-  </div>
-
-  <div class="card en" lang="en">
-    <h2>English summary</h2>
-    <p>BlueBl has <strong>no internet permission</strong>, no accounts, no servers, no analytics and no ads. It does not collect or share personal data. Chat history (last 500 messages), keys and settings stay in the app's private storage on your device and are removed on uninstall; cloud backup is disabled. Bluetooth LE is used for the local mesh, the foreground service keeps it alive with a persistent notification, and the camera is used only to scan pairing QR codes on-device. Messages are broadcast over the local BLE mesh and may be relayed to nearby peers. Contact: <a href="https://github.com/L3IB0R/Bluebl-Android/issues">GitHub Issues</a>.</p>
-  </div>
-
-  <footer>BlueBl · <a href="https://github.com/L3IB0R/Bluebl-Android">código fuente (MIT)</a></footer>
-</main>
+  </main>
 </body>
 </html>

@@ -49,7 +49,7 @@ import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.PrivacyTip
-import androidx.compose.material.icons.filled.QrCode2
+
 import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -345,18 +345,6 @@ private fun SettingsRootPane(
             modifier = Modifier.fillMaxWidth()
         ) {
             Column {
-                SettingsRowItem(
-                    icon = Icons.Default.QrCode2,
-                    iconBg = pal.accent,
-                    title = "Emparejar por QR",
-                    subtitle = "Muestra tu QR firmado o escanea el de otra persona",
-                    onClick = { viewModel.openPairing() },
-                    testTag = "settings_pairing_row"
-                )
-                HorizontalDivider(
-                    color = pal.border.copy(alpha = 0.45f),
-                    modifier = Modifier.padding(start = 68.dp)
-                )
                 SettingsRowItem(
                     icon = Icons.Default.MonitorHeart,
                     iconBg = pal.accent2,

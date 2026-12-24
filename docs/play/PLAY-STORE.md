@@ -42,7 +42,7 @@ java -jar bundletool-all.jar install-apks --apks bluebl.apks
 4. **Acceso a la app:** todas las funciones disponibles sin inicio de sesión.
 5. **Anuncios:** no contiene anuncios.
 6. **Clasificación de contenido (IARC):** completar el cuestionario marcando interacción entre usuarios / contenido generado por usuarios; público objetivo 13+; sin violencia, apuestas, drogas ni contenido sexual.
-7. **Seguridad de los datos:** responder «No» a recopilación y compartición de datos; explicar que historial, claves y ajustes se procesan solo en el dispositivo y que la cámara se usa solo para escanear QR localmente.
+7. **Seguridad de los datos:** responder «No» a recopilación y compartición de datos; explicar que historial, claves y ajustes se procesan solo en el dispositivo y que la app no usa cámara ni internet.
 8. **Servicio en primer plano:** declarar tipo `connectedDevice` y pegar la descripción y el guion del video de `docs/play/listing-es.md`. Graba el video con el TECNO: activar la malla → mostrar la notificación persistente → pulsar «Apagar».
 9. **Permisos sensibles:** si Play Console pregunta por Bluetooth, indicar que `BLUETOOTH_SCAN` usa `neverForLocation` y que la búsqueda BLE es para la malla cercana. La app **no** solicita el permiso de optimización de batería.
 10. **Público objetivo y contenido:** app no dirigida a niños; seleccionar el grupo de edad 13+.

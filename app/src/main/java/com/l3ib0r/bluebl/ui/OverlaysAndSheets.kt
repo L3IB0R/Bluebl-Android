@@ -194,10 +194,6 @@ fun BlueBlOverlayHost(
                 }
             )
         }
-        ActiveOverlay.Pairing -> {
-            PairingSheet(state = state, viewModel = viewModel)
-        }
-
         ActiveOverlay.Health -> {
             HealthSheet(
                 state = state,
