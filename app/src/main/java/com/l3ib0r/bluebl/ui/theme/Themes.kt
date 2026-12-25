@@ -591,7 +591,7 @@ object Themes {
         theme("nebulosa", "Nebulosa", ThemeCategory.Cine, t(12, 10, 24), t(225, 222, 245), t(150, 120, 255), t(90, 210, 235), t(240, 95, 130))
     )
 
-    fun default(): BlueBlThemeDef = all.first()
+    fun default(): BlueBlThemeDef = find("la-red") ?: all.first()
 
     fun find(id: String): BlueBlThemeDef? = all.firstOrNull { it.id == id.trim().lowercase() }
 

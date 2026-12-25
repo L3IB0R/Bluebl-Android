@@ -1,8 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item
-        android:width="66dp"
-        android:height="66dp"
-        android:drawable="@drawable/bluebl_icon_glass_1795091049708"
-        android:gravity="center" />
-</layer-list>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Símbolo de marca BlueBl: @ / radar concéntrico con cola diagonal -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="@color/bluebl_logo_ink"
+        android:strokeWidth="4.16"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M54,35 A19,19 0 0,1 54,73 A19,19 0 0,1 54,35" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="@color/bluebl_logo_ink"
+        android:strokeWidth="3.58"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M54,44.32 A9.68,9.68 0 0,1 54,63.68 A9.68,9.68 0 0,1 54,44.32" />
+    <path
+        android:fillColor="@color/bluebl_logo_ink"
+        android:pathData="M54,50.92 a3.08,3.08 0 1,0 0,6.16 a3.08,3.08 0 1,0 0,-6.16 z" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="@color/bluebl_logo_ink"
+        android:strokeWidth="3.58"
+        android:strokeLineCap="round"
+        android:pathData="M54.86,54.86 L69.96,69.96" />
+</vector>

@@ -18,9 +18,18 @@
 - **Salud de la malla (`/salud`).** Enlaces GATT, paquetes enviados/recibidos/reenviados, TTL máximo, reconexiones y último evento BLE, con reintento manual de la radio.
 - **Búsqueda y acciones en el chat.** Filtro con resaltado de coincidencias; mantén pulsada una burbuja para citarla y responder o copiar su texto.
 - **Reconexión con backoff exponencial.** Reintentos de 2,5 s a 40 s que se reinician al recuperar el enlace.
-- **42 temas y 3 densidades.** Todos los temas organizados en cuatro categorías (*Base y accesibilidad*, *Terminales clásicos*, *Videojuegos*, *Cine*) y tres densidades (`compacto`, `cómodo`, `grande`) con persistencia local.
+- **50 temas y 3 densidades.** Todos los temas organizados en cuatro categorías (*Base y accesibilidad*, *Terminales clásicos*, *Videojuegos*, *Cine*) y tres densidades (`compacto`, `cómodo`, `grande`) con persistencia local. El tema por defecto es **La Red** (oscuro coral), con migración única desde el antiguo WhatsApp Día.
+- **Marca coral y pantalla completa.** Logo coral en el icono adaptativo, la cabecera, el splash, las notificaciones y el estado vacío. BlueBl oculta la barra de estado del sistema para aprovechar toda la pantalla; deslizando desde arriba se muestra temporalmente.
 - **Modo nodo (repetidor).** Vista mínima de repetidor respaldada por un servicio en primer plano (`connectedDevice`) para mantener el reenvío de paquetes públicos en segundo plano.
 - **Diseño adaptable.** Pantalla dividida (Pares + `#general`) en tablets y pantallas anchas (`≥ 720dp`) y pestañas compactas en teléfonos.
+
+## Presentación
+
+Fotos de referencia de la marca en [docs/presentacion/](docs/presentacion/):
+
+| Presentación | Personalización | Privacidad | Temas |
+| --- | --- | --- | --- |
+| <img src="docs/presentacion/01-presentacion.jpeg" width="210" alt="BlueBl: chat por Bluetooth sin datos"> | <img src="docs/presentacion/02-personalizacion.jpeg" width="210" alt="BlueBl: personalización de fondos"> | <img src="docs/presentacion/03-privacidad.jpeg" width="210" alt="BlueBl: privacidad por diseño"> | <img src="docs/presentacion/04-temas.jpeg" width="210" alt="BlueBl: personalización y temas"> |
 
 ## Compilación y pruebas
 
@@ -52,18 +61,13 @@ primer plano, assets y guía paso a paso) vive en
 
 ## Versión
 
-La versión actual es **0.2.2** (`versionCode 4`). Consulta el
+La versión actual es **0.2.4** (`versionCode 6`). Consulta el
 [CHANGELOG](CHANGELOG.md) para el detalle de cambios.
 
 ## Agradecimientos
 
 - **[bitchat](https://github.com/permissionlesstech/bitchat)** (Swift) y **[bitchat-android](https://github.com/permissionlesstech/bitchat-android)** (Kotlin) — **inspiración** de este proyecto: el concepto de chat en malla por Bluetooth Low Energy sin internet, la estética de canal IRC (`#general`, `/nick`, `/me`, `/who`…), las cabeceras de paquete y los UUIDs de servicio/característica con los que BlueBl busca ser compatible por el aire. BlueBl es una reimplementación independiente, **no** un fork: no comparte código con ellos.
 - **[apkExtractor](https://github.com/axxapy/apkExtractor)** (axxapy, MIT) — herramienta usada para **extraer el APK desde el dispositivo** y publicarlo con su nombre en los [releases](https://github.com/L3IB0R/Bluebl-Android/releases).
-
-## Licencia
-
-MIT
--Android/releases).
 
 ## Licencia
 

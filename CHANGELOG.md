@@ -2,6 +2,31 @@
 
 Todas las versiones notables de BlueBl (Android).
 
+## [0.2.4] — 2026-12-25
+
+### Añadido
+
+- **Nueva identidad coral y tema por defecto «La Red».** Logo coral
+  redondeado con símbolo oscuro en el icono adaptativo, los mipmaps legacy,
+  la cabecera, el splash y la notificación. El tema oscuro coral **La Red**
+  pasa a ser el predeterminado.
+- **Pantalla completa real.** BlueBl oculta la barra de estado del sistema
+  (hora, batería e iconos); deslizando desde arriba se muestra temporalmente.
+- **Estado vacío temático.** Nueva ilustración dinámica con ondas de radio,
+  burbujas coral-naranja y el logo, adaptada a la paleta del tema activo.
+- **Fotos de presentación** en `docs/presentacion/` (presentación,
+  personalización, privacidad y temas), enlazadas desde el README.
+- **Kit de Play renovado:** icono 512×512 y gráfico de funciones 1024×500 con
+  la marca coral, y capturas de tienda con el tema La Red.
+
+### Cambiado
+
+- **Migración única del tema por defecto:** los ajustes que tenían
+  `whatsapp-dia` pasan una sola vez a `la-red`; si después se elige WhatsApp
+  Día a mano, se respeta.
+- Ventana y splash oscuros (`#100606`) también en Android 12+.
+- Versión 0.2.4 (`versionCode 6`).
+
 ## [0.2.3] — 2026-12-22
 
 ### Cambiado

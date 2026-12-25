@@ -25,14 +25,14 @@ CÓMO FUNCIONA
 
 FUNCIONES
 • Chat en #general con comandos rápidos (/nick, /me, /who, /peers, /help y más).
-• Emparejamiento por QR firmado (bitchat://verify) y huellas digitales SHA-256 para verificar contactos (★).
+• Huellas digitales SHA-256 con /fp y /accept para verificar contactos cercanos (★), sin cámara ni QR.
 • Historial persistente: tus últimos mensajes siguen ahí al reabrir la app.
 • Notificaciones con respuesta rápida: contesta desde la notificación sin entrar a la app.
 • Búsqueda en el chat con resaltado y acciones para citar, responder o copiar un mensaje.
 • Borrar conversación con un toque y bloquear o silenciar contactos cuando quieras.
 • Panel «Salud de la malla»: enlaces, paquetes enviados/recibidos/reenviados, TTL y reconexiones.
 • Modo nodo visible: mantiene la malla activa en segundo plano con una notificación persistente que puedes apagar.
-• 42 temas, fondos, tamaño de letra y diseño adaptado a tablet.
+• 50 temas, fondos, tamaño de letra y diseño adaptado a tablet. Tema oscuro coral La Red por defecto, con logo coral y pantalla completa sin barra de estado.
 
 PRIVACIDAD
 BlueBl no recolecta datos, no tiene anuncios ni rastreadores y no requiere registro. El historial, las claves y los ajustes se quedan solo en tu teléfono; al desinstalar la app se borran. No usa cámara. El Bluetooth se usa solo para la malla cercana.
@@ -46,7 +46,7 @@ BlueBl es una implementación independiente y no está afiliada a otras apps de 
 ## Notas de la versión (máx. 500 caracteres)
 
 ```
-Primera versión en Play. Chat por Bluetooth sin internet: verificación por huella digital, historial persistente, notificaciones con respuesta rápida, búsqueda, bloqueo de contactos y salud de la malla.
+Nueva marca coral y tema La Red por defecto, pantalla completa sin barra de estado, nuevo estado vacío ilustrado y logo en cabecera, icono y notificaciones. Mantiene el chat por Bluetooth sin internet, huellas digitales, historial, búsqueda, bloqueo de contactos y salud de la malla.
 ```
 
 ## Categoría y etiquetas

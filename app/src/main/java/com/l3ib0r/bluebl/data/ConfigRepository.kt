@@ -13,7 +13,7 @@ import kotlin.math.max
 
 data class AppConfig(
     val nick: String = defaultNick(),
-    val theme: String = "whatsapp-dia",
+    val theme: String = "la-red",
     val density: String = "comodo",
     val wallpaperId: String = "patron-doodle",
     val wallpaperDim: Float = 0.08f,
@@ -39,39 +39,56 @@ class ConfigRepository(private val filesDir: File) {
     private val configFile = File(filesDir, "config")
     private val identityFile = File(filesDir, "identity")
     private val customWallpaperFile = File(filesDir, "custom_wallpaper.jpg")
+    private val themeDefaultMigrationMarker = File(filesDir, "theme_default_v2.done")
 
     fun loadOrGenerateIdentity(): Identity = Identity.loadOrGenerate(identityFile)
 
     fun loadConfig(): AppConfig {
         var cfg = AppConfig()
-        if (!configFile.exists()) return cfg
-        val text = runCatching { configFile.readText() }.getOrNull() ?: return cfg
-        for (rawLine in text.lines()) {
-            val line = rawLine.trim()
-            if (line.isEmpty() || line.startsWith('#')) continue
-            val idx = line.indexOf('=')
-            if (idx < 0) continue
-            val key = line.substring(0, idx).trim()
-            val value = line.substring(idx + 1).trim()
-            when (key) {
-                "nick" -> if (value.isNotEmpty()) cfg = cfg.copy(nick = value)
-                "theme" -> if (value.isNotEmpty()) cfg = cfg.copy(theme = value)
-                "density" -> if (value.isNotEmpty()) cfg = cfg.copy(density = value)
-                "wallpaper_id" -> if (value.isNotEmpty()) cfg = cfg.copy(wallpaperId = value)
-                "wallpaper_dim" -> value.toFloatOrNull()?.let {
-                    cfg = cfg.copy(wallpaperDim = it.coerceIn(0f, 0.75f))
+        if (configFile.exists()) {
+            val text = runCatching { configFile.readText() }.getOrNull()
+            if (text != null) {
+                for (rawLine in text.lines()) {
+                    val line = rawLine.trim()
+                    if (line.isEmpty() || line.startsWith('#')) continue
+                    val idx = line.indexOf('=')
+                    if (idx < 0) continue
+                    val key = line.substring(0, idx).trim()
+                    val value = line.substring(idx + 1).trim()
+                    when (key) {
+                        "nick" -> if (value.isNotEmpty()) cfg = cfg.copy(nick = value)
+                        "theme" -> if (value.isNotEmpty()) cfg = cfg.copy(theme = value)
+                        "density" -> if (value.isNotEmpty()) cfg = cfg.copy(density = value)
+                        "wallpaper_id" -> if (value.isNotEmpty()) cfg = cfg.copy(wallpaperId = value)
+                        "wallpaper_dim" -> value.toFloatOrNull()?.let {
+                            cfg = cfg.copy(wallpaperDim = it.coerceIn(0f, 0.75f))
+                        }
+                        "font_scale" -> if (value.isNotEmpty()) cfg = cfg.copy(fontScale = value)
+                        "font_choice" -> if (value.isNotEmpty()) cfg = cfg.copy(fontChoice = value)
+                        "high_contrast" -> cfg = cfg.copy(highContrast = value.equals("true", ignoreCase = true))
+                        "reduce_motion" -> cfg = cfg.copy(reduceMotion = value.equals("true", ignoreCase = true))
+                        "send_on_enter" -> cfg = cfg.copy(sendOnEnter = value.equals("true", ignoreCase = true))
+                        "verified_peers" -> cfg = cfg.copy(
+                            verifiedPeers = value.split(',').map { it.trim().lowercase() }.filter { it.isNotEmpty() }
+                        )
+                        "blocked_peers" -> cfg = cfg.copy(
+                            blockedPeers = value.split(',').map { it.trim().lowercase() }.filter { it.isNotEmpty() }
+                        )
+                    }
                 }
-                "font_scale" -> if (value.isNotEmpty()) cfg = cfg.copy(fontScale = value)
-                "font_choice" -> if (value.isNotEmpty()) cfg = cfg.copy(fontChoice = value)
-                "high_contrast" -> cfg = cfg.copy(highContrast = value.equals("true", ignoreCase = true))
-                "reduce_motion" -> cfg = cfg.copy(reduceMotion = value.equals("true", ignoreCase = true))
-                "send_on_enter" -> cfg = cfg.copy(sendOnEnter = value.equals("true", ignoreCase = true))
-                "verified_peers" -> cfg = cfg.copy(
-                    verifiedPeers = value.split(',').map { it.trim().lowercase() }.filter { it.isNotEmpty() }
-                )
-                "blocked_peers" -> cfg = cfg.copy(
-                    blockedPeers = value.split(',').map { it.trim().lowercase() }.filter { it.isNotEmpty() }
-                )
+            }
+        }
+        // El tema por defecto pasa de WhatsApp Día a La Red una sola vez.
+        // La marca evita revertir una elección manual posterior de WhatsApp Día.
+        if (!themeDefaultMigrationMarker.exists()) {
+            val previousTheme = cfg.theme
+            if (previousTheme == "whatsapp-dia") {
+                cfg = cfg.copy(theme = "la-red")
+                if (configFile.exists()) saveConfig(cfg)
+            }
+            runCatching {
+                filesDir.mkdirs()
+                themeDefaultMigrationMarker.writeText("1")
             }
         }
         return cfg

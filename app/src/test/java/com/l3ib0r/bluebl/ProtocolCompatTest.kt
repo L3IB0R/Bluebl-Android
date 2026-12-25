@@ -210,9 +210,9 @@ class ProtocolCompatTest {
         assertEquals(50, Themes.all.size)
         assertEquals(50, Themes.all.map { it.id }.toSet().size)
         assertEquals(50, Themes.all.map { it.name }.toSet().size)
-        assertEquals("whatsapp-dia", Themes.default().id)
+        assertEquals("la-red", Themes.default().id)
         val defPalette = Themes.default().palette
-        assertTrue(defPalette.isLight)
+        assertFalse(defPalette.isLight)
         assertNotEquals(defPalette.accentGradientStart, defPalette.accentGradientEnd)
         assertNotEquals(defPalette.headerGradientStart, defPalette.headerGradientEnd)
         assertNotEquals(defPalette.ownBubbleGradientStart, defPalette.ownBubbleGradientEnd)
@@ -223,8 +223,8 @@ class ProtocolCompatTest {
         }
 
         val hc = defPalette.withHighContrast()
-        assertEquals(androidx.compose.ui.graphics.Color(0xFF000000), hc.ownBubbleFg)
-        assertEquals(androidx.compose.ui.graphics.Color(0xFF000000), hc.peerBubbleFg)
+        assertEquals(androidx.compose.ui.graphics.Color(0xFFFFFFFF), hc.ownBubbleFg)
+        assertEquals(androidx.compose.ui.graphics.Color(0xFFFFFFFF), hc.peerBubbleFg)
         assertEquals(hc.ownBubbleBg, hc.ownBubbleGradientStart)
         assertEquals(hc.ownBubbleBg, hc.ownBubbleGradientEnd)
 
@@ -259,6 +259,40 @@ class ProtocolCompatTest {
             repo.saveConfig(custom)
             val loaded = repo.loadConfig()
             assertEquals(custom, loaded)
+        } finally {
+            tempDir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun defaultThemeMigratesLegacyWhatsAppDayOnlyOnce() {
+        val tempDir = Files.createTempDirectory("bluebl_theme_mig_test").toFile()
+        try {
+            val configFile = java.io.File(tempDir, "config")
+            configFile.writeText("nick=luna\ntheme=whatsapp-dia\n")
+            val repo = ConfigRepository(tempDir)
+            val migrated = repo.loadConfig()
+            assertEquals("la-red", migrated.theme)
+            assertTrue(configFile.readText().contains("theme=la-red"))
+
+            // Si la persona vuelve a elegir WhatsApp Día a mano, ya no se migra otra vez.
+            repo.saveConfig(migrated.copy(theme = "whatsapp-dia"))
+            assertEquals("whatsapp-dia", repo.loadConfig().theme)
+        } finally {
+            tempDir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun newInstallKeepsManualWhatsAppDayChoiceAfterDefaultMigration() {
+        val tempDir = Files.createTempDirectory("bluebl_theme_new_test").toFile()
+        try {
+            val repo = ConfigRepository(tempDir)
+            val initial = repo.loadConfig()
+            assertEquals("la-red", initial.theme)
+
+            repo.saveConfig(initial.copy(theme = "whatsapp-dia"))
+            assertEquals("whatsapp-dia", repo.loadConfig().theme)
         } finally {
             tempDir.deleteRecursively()
         }

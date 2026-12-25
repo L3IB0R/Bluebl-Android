@@ -30,7 +30,7 @@ java -jar bundletool-all.jar install-apks --apks bluebl.apks
 
 ## 2. Crear la ficha en Play Console
 
-1. **Crear app:** nombre `BlueBl`, idioma predeterminado español (Chile), tipo «Aplicación», «Gratis».
+1. **Crear app:** nombre `BlueBl`, idioma predeterminado español (Chile), tipo «Aplicación», «Gratis». Las fotos de referencia de la marca están en `docs/presentacion/`.
 2. **Configurar la app → Ficha de la tienda principal:**
    - Nombre: `BlueBl`
    - Descripción corta y larga: copiar de `docs/play/listing-es.md`.
@@ -72,4 +72,4 @@ Si estás en cuenta personal nueva: crea primero una **prueba cerrada**, añade 
 
 - El APK de GitHub Releases sigue disponible para instalación directa; no es necesario subirlo a Play.
 - `com.l3ib0r.bluebl` es el `applicationId` definitivo. Si algún día se cambia, Play lo trataría como una app nueva.
-- `versionCode` debe subir en cada envío; `versionName` es el texto visible (0.2.2, 0.2.3…).
+- `versionCode` debe subir en cada envío; `versionName` es el texto visible (0.2.3, 0.2.4…).

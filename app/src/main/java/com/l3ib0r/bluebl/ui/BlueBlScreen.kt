@@ -20,6 +20,7 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -36,12 +37,15 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -68,7 +72,6 @@ import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.People
 import androidx.compose.material.icons.rounded.PowerSettingsNew
-import androidx.compose.material.icons.rounded.Radar
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.HorizontalDivider
@@ -92,14 +95,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.AnnotatedString
@@ -162,11 +166,17 @@ fun BlueBlAppScreen(
             BackHandler { viewModel.switchPanel(Panel.Pares) }
         }
 
+        // Pantalla completa: la cabecera llega hasta arriba sin reservar la barra de estado
+        // ni el alto del recorte de cámara en vertical. Respetamos laterales (recorte en
+        // horizontal) y el borde inferior (navegación/teclado).
+        val contentWindowInsets = WindowInsets.safeDrawing
+            .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
+
         Scaffold(
             modifier = Modifier.fillMaxSize(),
             containerColor = pal.bg,
             contentColor = pal.fg,
-            contentWindowInsets = WindowInsets.safeDrawing
+            contentWindowInsets = contentWindowInsets
         ) { innerPadding ->
             Column(
                 modifier = Modifier
@@ -384,24 +394,11 @@ private fun TopMessengerHeader(
             .padding(start = 14.dp, end = 6.dp, top = 10.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .size(42.dp)
-                .clip(CircleShape)
-                .background(
-                    Brush.linearGradient(
-                        listOf(pal.accentGradientStart, pal.accentGradientEnd)
-                    )
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.Radar,
-                contentDescription = null,
-                tint = pal.onAccent,
-                modifier = Modifier.size(22.dp)
-            )
-        }
+        Image(
+            painter = painterResource(id = R.drawable.ic_bluebl_logo),
+            contentDescription = "Logo de BlueBl",
+            modifier = Modifier.size(42.dp)
+        )
 
         Spacer(Modifier.width(12.dp))
 
@@ -1037,6 +1034,111 @@ private fun ChatPane(
 }
 
 @Composable
+private fun EmptyChatIllustration() {
+    val pal = LocalBlueBlPalette.current
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(136.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(
+                Brush.linearGradient(
+                    listOf(
+                        pal.accentGradientStart.copy(alpha = 0.18f),
+                        pal.peerBubbleBg.copy(alpha = 0.92f),
+                        pal.accentGradientEnd.copy(alpha = 0.14f)
+                    )
+                )
+            )
+            .border(1.dp, pal.glassBorder, RoundedCornerShape(16.dp)),
+        contentAlignment = Alignment.Center
+    ) {
+        Canvas(modifier = Modifier.matchParentSize()) {
+            val center = Offset(size.width * 0.5f, size.height * 0.52f)
+            val base = minOf(size.width, size.height)
+            listOf(0.38f, 0.62f, 0.88f).forEachIndexed { index, ratio ->
+                drawCircle(
+                    color = pal.accent.copy(alpha = 0.26f - index * 0.07f),
+                    radius = base * ratio,
+                    center = center,
+                    style = Stroke(width = 1.4.dp.toPx())
+                )
+            }
+        }
+
+        // Burbuja recibida (izquierda)
+        Column(
+            modifier = Modifier
+                .align(Alignment.CenterStart)
+                .padding(start = 20.dp)
+                .offset(y = (-12).dp)
+                .width(96.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(pal.peerBubbleBg.copy(alpha = 0.94f))
+                .border(1.dp, pal.glassBorder, RoundedCornerShape(14.dp))
+                .padding(horizontal = 10.dp, vertical = 9.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            Box(
+                Modifier
+                    .width(56.dp)
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(3.dp))
+                    .background(pal.dim.copy(alpha = 0.55f))
+            )
+            Box(
+                Modifier
+                    .width(34.dp)
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(3.dp))
+                    .background(pal.dim.copy(alpha = 0.32f))
+            )
+        }
+
+        // Burbuja propia (derecha), con el degradado coral del tema
+        Column(
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .padding(end = 20.dp)
+                .offset(y = 14.dp)
+                .width(86.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(
+                    Brush.linearGradient(
+                        listOf(pal.accentGradientStart, pal.accentGradientEnd)
+                    )
+                )
+                .padding(horizontal = 10.dp, vertical = 9.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            Box(
+                Modifier
+                    .width(48.dp)
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(3.dp))
+                    .background(pal.onAccent.copy(alpha = 0.82f))
+            )
+            Box(
+                Modifier
+                    .width(30.dp)
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(3.dp))
+                    .background(pal.onAccent.copy(alpha = 0.5f))
+            )
+        }
+
+        // Logo de marca en el centro
+        Image(
+            painter = painterResource(id = R.drawable.ic_bluebl_logo),
+            contentDescription = null,
+            modifier = Modifier
+                .size(60.dp)
+                .clip(RoundedCornerShape(16.dp))
+        )
+    }
+}
+
+@Composable
 private fun EmptyChatWelcomeCard(
     modifier: Modifier = Modifier
 ) {
@@ -1054,15 +1156,7 @@ private fun EmptyChatWelcomeCard(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Image(
-                    painter = painterResource(id = R.drawable.img_empty_chat),
-                    contentDescription = "Ilustración de chat sin internet",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(136.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                )
+                EmptyChatIllustration()
                 Text(
                     text = "Conversa sin internet",
                     style = MaterialTheme.typography.titleMedium,
