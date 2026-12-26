@@ -61,6 +61,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.Chat
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.BatteryChargingFull
@@ -69,6 +70,7 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.DoneAll
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Mood
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.People
@@ -265,7 +267,9 @@ fun BlueBlAppScreen(
                                         onEnableMeshClick = { viewModel.setMeshEnabled(true) },
                                         blockedPeers = state.blockedPeers,
                                         onBlockPeer = viewModel::blockPeer,
-                                        onUnblockPeer = viewModel::unblockPeer
+                                        onUnblockPeer = viewModel::unblockPeer,
+                                        onOpenPrivateChat = viewModel::openPrivateChat,
+                                        privateThreads = state.privateThreads
                                     )
                                 }
                                 Box(
@@ -290,7 +294,8 @@ fun BlueBlAppScreen(
                                         onCancelReply = viewModel::cancelReply,
                                         onClearChat = viewModel::openClearConfirm,
                                         onQuickAction = viewModel::runQuickAction,
-                                        onSendAction = viewModel::performAction
+                                        onSendAction = viewModel::performAction,
+                                        onOpenGeneral = viewModel::openGeneralChat
                                     )
                                 }
                             }
@@ -314,13 +319,15 @@ fun BlueBlAppScreen(
                                         peers = state.peers,
                                         recentLines = state.lines,
                                         showOpenChatAction = true,
-                                        onOpenChatClick = { viewModel.switchPanel(Panel.Chat) },
+                                        onOpenChatClick = { viewModel.openGeneralChat() },
                                         onRefreshDiscoveryClick = { viewModel.restartRadioDiscovery() },
                                         meshEnabled = state.meshEnabled,
                                         onEnableMeshClick = { viewModel.setMeshEnabled(true) },
                                         blockedPeers = state.blockedPeers,
                                         onBlockPeer = viewModel::blockPeer,
-                                        onUnblockPeer = viewModel::unblockPeer
+                                        onUnblockPeer = viewModel::unblockPeer,
+                                        onOpenPrivateChat = viewModel::openPrivateChat,
+                                        privateThreads = state.privateThreads
                                     )
                                     Panel.Chat -> ChatPane(
                                         state = state,
@@ -333,7 +340,8 @@ fun BlueBlAppScreen(
                                         onCancelReply = viewModel::cancelReply,
                                         onClearChat = viewModel::openClearConfirm,
                                         onQuickAction = viewModel::runQuickAction,
-                                        onSendAction = viewModel::performAction
+                                        onSendAction = viewModel::performAction,
+                                        onOpenGeneral = viewModel::openGeneralChat
                                     )
                                 }
                             }
@@ -626,7 +634,8 @@ private fun ChatPane(
     onCancelReply: () -> Unit = {},
     onClearChat: () -> Unit = {},
     onQuickAction: (QuickAction) -> Unit = {},
-    onSendAction: (String) -> Unit = {}
+    onSendAction: (String) -> Unit = {},
+    onOpenGeneral: () -> Unit = {}
 ) {
     val pal = LocalBlueBlPalette.current
     val reduceMotion = LocalReduceMotion.current
@@ -643,10 +652,20 @@ private fun ChatPane(
         }
     }
 
+    val activePeerId = state.activePeerId
+    val activePeer = state.peers.firstOrNull { it.id == activePeerId }
+    val activePeerName = activePeer?.nickname ?: activePeerId?.take(8) ?: ""
+    val directNow = activePeer?.direct == true
+    val canPrivateNow = activePeer?.canPrivate != false
+    val canSendPrivate = activePeerId == null || (directNow && canPrivateNow)
+    val threadLines = remember(state.lines, activePeerId) {
+        state.lines.filter { it.chatPeerId == activePeerId }
+    }
+
     val query = state.searchQuery.trim()
-    val visibleLines = remember(state.lines, query) {
-        if (query.isEmpty()) state.lines
-        else state.lines.filter { it.text.contains(query, true) || it.sender.contains(query, true) }
+    val visibleLines = remember(threadLines, query) {
+        if (query.isEmpty()) threadLines
+        else threadLines.filter { it.text.contains(query, true) || it.sender.contains(query, true) }
     }
 
     val hasConversationMessages = remember(visibleLines) {
@@ -674,6 +693,59 @@ private fun ChatPane(
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
+        if (activePeerId != null) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(pal.composerBg)
+                    .padding(start = 4.dp, end = 12.dp, top = 4.dp, bottom = 6.dp)
+                    .testTag("private_chat_banner"),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(
+                    onClick = onOpenGeneral,
+                    modifier = Modifier.testTag("private_chat_back_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                        contentDescription = "Volver al chat general",
+                        tint = pal.accent
+                    )
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Privado con $activePeerName",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = pal.fg,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Rounded.Lock,
+                            contentDescription = null,
+                            tint = if (directNow && canPrivateNow) Color(0xFF22C55E) else pal.error,
+                            modifier = Modifier.size(13.dp)
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            text = when {
+                                !canPrivateNow -> "Cifrado · la otra app no admite privados"
+                                directNow -> "Cifrado · solo alcance directo · enlace activo"
+                                else -> "Sin enlace directo · acércate para enviar"
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (directNow && canPrivateNow) pal.dim else pal.error,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+            HorizontalDivider(color = pal.border.copy(alpha = 0.35f))
+        }
+
         AnimatedVisibility(visible = state.searchOpen) {
             Row(
                 modifier = Modifier
@@ -738,10 +810,49 @@ private fun ChatPane(
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 14.dp)
             ) {
                 if (!hasConversationMessages && query.isEmpty()) {
-                    item(key = "empty_hero_card") {
-                        EmptyChatWelcomeCard(
-                            modifier = Modifier.padding(bottom = 12.dp)
-                        )
+                    item(key = if (activePeerId != null) "empty_private_card" else "empty_hero_card") {
+                        if (activePeerId != null) {
+                            Surface(
+                                shape = RoundedCornerShape(20.dp),
+                                color = pal.glassSurface,
+                                border = BorderStroke(1.dp, pal.glassBorder),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(bottom = 12.dp)
+                                    .testTag("private_chat_empty_card")
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(18.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Lock,
+                                            contentDescription = null,
+                                            tint = pal.accent,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Spacer(Modifier.width(8.dp))
+                                        Text(
+                                            text = "Privado cifrado con $activePeerName",
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = pal.fg
+                                        )
+                                    }
+                                    Text(
+                                        text = "Solo tú y $activePeerName pueden leerlo (X25519 + ChaCha20-Poly1305). " +
+                                            "Viaja únicamente por enlace directo: sin relevo, sin guardarse en nodos intermedios.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = pal.dim
+                                    )
+                                }
+                            }
+                        } else {
+                            EmptyChatWelcomeCard(
+                                modifier = Modifier.padding(bottom = 12.dp)
+                            )
+                        }
                     }
                 }
                 if (query.isNotEmpty() && visibleLines.isEmpty()) {
@@ -789,7 +900,8 @@ private fun ChatPane(
                             modifier = Modifier.padding(top = topGap),
                             highlight = query,
                             onLongPress = onMessageLongPress,
-                            verified = state.verifiedPeers.contains(line.senderId.lowercase())
+                            verified = state.verifiedPeers.contains(line.senderId.lowercase()),
+                            privateThread = line.chatPeerId != null
                         )
                     }
                 }
@@ -906,7 +1018,7 @@ private fun ChatPane(
                 ) {
                     IconButton(
                         onClick = onClearChat,
-                        enabled = state.lines.isNotEmpty(),
+                        enabled = threadLines.isNotEmpty(),
                         modifier = Modifier
                             .size(48.dp)
                             .testTag("chat_clear_button")
@@ -914,7 +1026,7 @@ private fun ChatPane(
                         Icon(
                             imageVector = Icons.Rounded.DeleteSweep,
                             contentDescription = "Borrar conversación",
-                            tint = if (state.lines.isNotEmpty()) pal.error else pal.dim.copy(alpha = 0.35f)
+                            tint = if (threadLines.isNotEmpty()) pal.error else pal.dim.copy(alpha = 0.35f)
                         )
                     }
                     IconButton(
@@ -952,7 +1064,12 @@ private fun ChatPane(
                             ) {
                                 if (state.inputText.isEmpty()) {
                                     Text(
-                                        text = "Escribe un mensaje…",
+                                        text = when {
+                                            activePeerId == null -> "Escribe un mensaje…"
+                                            !canPrivateNow -> "La otra app no admite privados cifrados"
+                                            !directNow -> "Sin enlace directo: acércate para enviar"
+                                            else -> "Mensaje privado para $activePeerName…"
+                                        },
                                         style = MaterialTheme.typography.bodyLarge,
                                         color = pal.dim,
                                         maxLines = 1,
@@ -997,8 +1114,9 @@ private fun ChatPane(
                     }
 
                     val hasText = state.inputText.isNotBlank()
+                    val canSendNow = hasText && canSendPrivate
                     val sendScale by animateFloatAsState(
-                        targetValue = if (hasText || reduceMotion) 1f else 0.94f,
+                        targetValue = if (canSendNow || reduceMotion) 1f else 0.94f,
                         animationSpec = spring(stiffness = Spring.StiffnessMedium),
                         label = "send_scale"
                     )
@@ -1006,15 +1124,15 @@ private fun ChatPane(
                     val sendBrush = if (highContrast) {
                         Brush.linearGradient(
                             listOf(
-                                pal.accent.copy(alpha = if (hasText) 1f else 0.55f),
-                                pal.accent.copy(alpha = if (hasText) 1f else 0.55f)
+                                pal.accent.copy(alpha = if (canSendNow) 1f else 0.55f),
+                                pal.accent.copy(alpha = if (canSendNow) 1f else 0.55f)
                             )
                         )
                     } else {
                         Brush.linearGradient(
                             listOf(
-                                pal.accentGradientStart.copy(alpha = if (hasText) 1f else 0.55f),
-                                pal.accentGradientEnd.copy(alpha = if (hasText) 1f else 0.55f)
+                                pal.accentGradientStart.copy(alpha = if (canSendNow) 1f else 0.55f),
+                                pal.accentGradientEnd.copy(alpha = if (canSendNow) 1f else 0.55f)
                             )
                         )
                     }
@@ -1235,7 +1353,8 @@ private fun ChatBubbleRow(
     modifier: Modifier = Modifier,
     highlight: String = "",
     onLongPress: (ChatLine) -> Unit = {},
-    verified: Boolean = false
+    verified: Boolean = false,
+    privateThread: Boolean = false
 ) {
     val pal = LocalBlueBlPalette.current
     val highContrast = LocalHighContrast.current
@@ -1304,6 +1423,14 @@ private fun ChatBubbleRow(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
+                            if (privateThread) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Lock,
+                                    contentDescription = "Privado cifrado",
+                                    tint = pal.ownBubbleMeta,
+                                    modifier = Modifier.size(13.dp)
+                                )
+                            }
                             Text(
                                 text = line.time,
                                 style = MaterialTheme.typography.labelSmall,
@@ -1388,12 +1515,25 @@ private fun ChatBubbleRow(
                             highlightBg = pal.accent.copy(alpha = 0.30f)
                         )
                         Spacer(Modifier.height(2.dp))
-                        Text(
-                            text = line.time,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = pal.peerBubbleMeta,
-                            modifier = Modifier.align(Alignment.End)
-                        )
+                        Row(
+                            modifier = Modifier.align(Alignment.End),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            if (privateThread) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Lock,
+                                    contentDescription = "Privado cifrado",
+                                    tint = pal.peerBubbleMeta,
+                                    modifier = Modifier.size(13.dp)
+                                )
+                            }
+                            Text(
+                                text = line.time,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = pal.peerBubbleMeta
+                            )
+                        }
                     }
                 }
             }

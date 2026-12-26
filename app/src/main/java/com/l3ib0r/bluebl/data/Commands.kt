@@ -15,6 +15,8 @@ sealed interface Command {
     data class Accept(val name: String) : Command
     data object Node : Command
     data object Health : Command
+    data class Dm(val name: String) : Command
+    data object General : Command
     data class Unknown(val name: String) : Command
 }
 
@@ -95,6 +97,22 @@ object Commands {
             slashSuggestion = "/accept "
         ),
         CommandSpec(
+            command = "/dm",
+            usage = "/dm APODO",
+            title = "Privado",
+            description = "Abrir un chat privado cifrado (solo alcance directo)",
+            category = CommandCategory.Conversar,
+            slashSuggestion = "/dm "
+        ),
+        CommandSpec(
+            command = "/general",
+            usage = "/general",
+            title = "General",
+            description = "Volver al chat público #general",
+            category = CommandCategory.Conversar,
+            slashSuggestion = "/general"
+        ),
+        CommandSpec(
             command = "/salud",
             usage = "/salud",
             title = "Salud",
@@ -139,7 +157,7 @@ object Commands {
             command = "/clear",
             usage = "/clear",
             title = "Limpiar",
-            description = "Borrar los mensajes de la pantalla y el historial",
+            description = "Borrar los mensajes de la conversación actual y su historial",
             category = CommandCategory.Chat,
             slashSuggestion = "/clear"
         ),
@@ -184,6 +202,8 @@ object Commands {
             "accept", "aceptar" -> Command.Accept(args)
             "nodo", "node", "relay" -> Command.Node
             "salud", "health", "mesh" -> Command.Health
+            "dm", "privado", "private" -> Command.Dm(args)
+            "general", "g", "sala" -> Command.General
             else -> Command.Unknown(cmd)
         }
     }

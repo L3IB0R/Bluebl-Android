@@ -37,6 +37,20 @@ class ChatStoreTest {
     }
 
     @Test
+    fun hiloPrivadoYLegacySeConservan() {
+        val privada = line(2).copy(chatPeerId = "aabbccdd00112233", mentionedMe = true)
+        val back = ChatStore.decodeLine(ChatStore.encodeLine(privada))
+        assertNotNull(back)
+        assertEquals("aabbccdd00112233", back!!.chatPeerId)
+        org.junit.Assert.assertTrue(back.mentionedMe)
+        // Línea antigua de 6 campos (sin chatPeerId): queda en #general.
+        val raw = ChatStore.encodeLine(line(3))
+        val legacy = ChatStore.decodeLine(raw.substringBeforeLast('\t'))
+        assertNotNull(legacy)
+        assertNull(legacy!!.chatPeerId)
+    }
+
+    @Test
     fun lineaBasuraSeIgnora() {
         assertNull(ChatStore.decodeLine(""))
         assertNull(ChatStore.decodeLine("no es una linea"))

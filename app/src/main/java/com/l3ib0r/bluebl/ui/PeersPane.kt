@@ -18,12 +18,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.ChatBubble
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.People
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.AlertDialog
@@ -51,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import com.l3ib0r.bluebl.data.ChatLine
 import com.l3ib0r.bluebl.data.LineKind
 import com.l3ib0r.bluebl.data.Peer
+import com.l3ib0r.bluebl.data.PrivateThreadSummary
 import com.l3ib0r.bluebl.ui.theme.LocalBlueBlPalette
 import com.l3ib0r.bluebl.ui.theme.LocalHighContrast
 
@@ -65,12 +68,16 @@ fun PeersPane(
     onEnableMeshClick: () -> Unit = {},
     blockedPeers: List<String> = emptyList(),
     onBlockPeer: (String, String) -> Unit = { _, _ -> },
-    onUnblockPeer: (String) -> Unit = {}
+    onUnblockPeer: (String) -> Unit = {},
+    onOpenPrivateChat: (String) -> Unit = {},
+    privateThreads: List<PrivateThreadSummary> = emptyList()
 ) {
     val pal = LocalBlueBlPalette.current
     val highContrast = LocalHighContrast.current
     var peerAction by remember { mutableStateOf<Peer?>(null) }
-    val lastUserLine = recentLines.lastOrNull { it.kind == LineKind.Peer || it.kind == LineKind.Own }
+    val lastUserLine = recentLines.lastOrNull {
+        it.chatPeerId == null && (it.kind == LineKind.Peer || it.kind == LineKind.Own)
+    }
 
     Box(
         modifier = Modifier
@@ -188,6 +195,58 @@ fun PeersPane(
                                     imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
                                     contentDescription = null,
                                     modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (privateThreads.isNotEmpty()) {
+                item(key = "private_threads_header") {
+                    Text(
+                        text = "Privados recientes",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = pal.fg,
+                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
+                    )
+                }
+                items(privateThreads, key = { "dm_${it.peerId}" }) { summary ->
+                    GlassCard(
+                        shape = RoundedCornerShape(16.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onOpenPrivateChat(summary.peerId) }
+                            .testTag("private_thread_${summary.peerId}")
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Lock,
+                                contentDescription = null,
+                                tint = pal.accent,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "Privado con ${summary.title}",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = pal.fg,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = summary.lastText,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = pal.dim,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                         }
@@ -354,11 +413,22 @@ fun PeersPane(
                                     modifier = Modifier.padding(end = 8.dp)
                                 )
                             } else {
+                                if (peer.direct && peer.canPrivate) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Lock,
+                                        contentDescription = "Privado cifrado disponible",
+                                        tint = pal.accent,
+                                        modifier = Modifier
+                                            .size(15.dp)
+                                            .padding(end = 3.dp)
+                                    )
+                                    Spacer(Modifier.width(6.dp))
+                                }
                                 Box(
                                     modifier = Modifier
                                         .size(10.dp)
                                         .clip(CircleShape)
-                                        .background(Color(0xFF22C55E))
+                                        .background(if (peer.direct) Color(0xFF22C55E) else pal.dim.copy(alpha = 0.5f))
                                 )
                             }
                         }
@@ -381,32 +451,60 @@ fun PeersPane(
                         text = if (isBlocked) {
                             "Este contacto está bloqueado: sus mensajes no se muestran y no avisan. ¿Quieres desbloquearlo?"
                         } else {
-                            "Bloquearlo oculta sus mensajes del chat y silencia sus notificaciones en este dispositivo. Puedes desbloquearlo cuando quieras."
+                            buildString {
+                                append("Privado cifrado: ")
+                                when {
+                                    !peer.canPrivate -> append("su versión de BlueBl aún no lo admite (pídele actualizar).")
+                                    peer.direct -> append("enlace directo activo, listo para conversar en privado.")
+                                    else -> append("necesita enlace directo; acércate para poder enviar.")
+                                }
+                                append("\n\nBloquearlo oculta sus mensajes del chat y silencia sus notificaciones en este dispositivo. Puedes desbloquearlo cuando quieras.")
+                            }
                         },
                         style = MaterialTheme.typography.bodyMedium,
                         color = pal.dim
                     )
                 },
                 confirmButton = {
-                    if (isBlocked) {
-                        TextButton(
-                            onClick = {
-                                onUnblockPeer(peer.id)
-                                peerAction = null
-                            },
-                            modifier = Modifier.testTag("peer_action_unblock_button")
-                        ) {
-                            Text("Desbloquear", color = pal.accent)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (!isBlocked) {
+                            TextButton(
+                                onClick = {
+                                    onOpenPrivateChat(peer.id)
+                                    peerAction = null
+                                },
+                                modifier = Modifier.testTag("peer_action_private_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Lock,
+                                    contentDescription = null,
+                                    tint = pal.accent,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(Modifier.width(6.dp))
+                                Text("Privado", color = pal.accent)
+                            }
                         }
-                    } else {
-                        TextButton(
-                            onClick = {
-                                onBlockPeer(peer.id, peer.nickname)
-                                peerAction = null
-                            },
-                            modifier = Modifier.testTag("peer_action_block_button")
-                        ) {
-                            Text("Bloquear", color = pal.error)
+                        if (isBlocked) {
+                            TextButton(
+                                onClick = {
+                                    onUnblockPeer(peer.id)
+                                    peerAction = null
+                                },
+                                modifier = Modifier.testTag("peer_action_unblock_button")
+                            ) {
+                                Text("Desbloquear", color = pal.accent)
+                            }
+                        } else {
+                            TextButton(
+                                onClick = {
+                                    onBlockPeer(peer.id, peer.nickname)
+                                    peerAction = null
+                                },
+                                modifier = Modifier.testTag("peer_action_block_button")
+                            ) {
+                                Text("Bloquear", color = pal.error)
+                            }
                         }
                     }
                 },

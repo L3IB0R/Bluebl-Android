@@ -2,6 +2,42 @@
 
 Todas las versiones notables de BlueBl (Android).
 
+## [0.4.0] — 2026-12-25
+
+### Añadido
+
+- **Privados cifrados de extremo a extremo, solo a alcance directo.** Abre
+  el perfil de alguien en «Personas cerca» y pulsa **Privado** (o escribe
+  `/dm APODO`): se abre una conversación privada por persona, con historial
+  propio, banner «Privado con …» e indicador de enlace directo.
+  - Cifrado real con X25519 (claves Noise de identidad) + HKDF-SHA256 +
+    ChaCha20-Poly1305, sobre versionado con nonce aleatorio de 12 bytes y
+    AAD que liga versión, emisor, destinatario y timestamp.
+  - Cada paquete va firmado con Ed25519 y dirigido al peer ID del
+    destinatario con TTL 1: se envía **solo** por el enlace BLE directo con
+    esa persona, nunca se difunde ni se reenvía por la malla. Sin enlace
+    directo no se puede enviar (y se avisa en el chat).
+  - Capacidad anunciada en el TLV `capabilities` del `ANNOUNCE`; si la otra
+    app aún no la declara, se avisa en vez de mandar un mensaje que no podría
+    leer.
+  - Burbujas privadas con candado, «Privados recientes» en Personas cerca,
+    borrado y bloqueo por hilo (sin tocar los demás chats), y notificación
+    «Remitente · privado» cuya respuesta rápida contesta en el hilo correcto.
+- **Comandos `/dm APODO` y `/general`** en el catálogo de ayuda y en las
+  sugerencias al escribir `/`.
+- **Terminal `bluebl` 0.3.0:** hilos privados con `/dm APODO` (o Intro sobre
+  un par en Pares), `/general` o Esc para volver, envío solo por enlace
+  directo (`NetCommand::SendDirect`), cifrado y verificación idénticos a
+  Android, y fixtures cruzados Kotlin↔Rust del sobre cifrado y del paquete
+  dirigido firmado.
+
+### Cambiado
+
+- La papelera y `/clear` borran solo la conversación abierta (`#general` o
+  el privado activo), y la confirmación lo dice con el nombre del hilo.
+- La respuesta rápida de notificaciones escribe en el hilo del mensaje
+  original (antes siempre iba a `#general`).
+- Versión 0.4.0 (`versionCode 9`).
 ## [0.3.0] — 2026-12-25
 
 ### Añadido

@@ -29,6 +29,20 @@ class Identity private constructor(
 
     fun verifyingPublicParams(): Ed25519PublicKeyParameters = signingParams.generatePublicKey()
 
+    /** Secreto compartido X25519 con la clave Noise pública de un par (32 bytes). */
+    fun x25519Shared(peerNoisePublic: ByteArray): ByteArray {
+        require(peerNoisePublic.size == 32)
+        val agreement = org.bouncycastle.crypto.agreement.X25519Agreement()
+        agreement.init(noiseParams)
+        val secret = ByteArray(agreement.agreementSize)
+        agreement.calculateAgreement(
+            org.bouncycastle.crypto.params.X25519PublicKeyParameters(peerNoisePublic, 0),
+            secret,
+            0
+        )
+        return secret
+    }
+
     fun sign(msg: ByteArray): ByteArray {
         val signer = Ed25519Signer()
         signer.init(true, signingParams)

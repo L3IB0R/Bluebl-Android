@@ -237,10 +237,24 @@ fun BlueBlOverlayHost(
                         modifier = Modifier.size(28.dp)
                     )
                 },
-                title = { Text("¿Borrar conversación?") },
+                title = {
+                    val dm = state.activePeerId
+                    val dmName = dm?.let { id ->
+                        state.peers.firstOrNull { it.id.equals(id, true) }?.nickname ?: id.take(8)
+                    }
+                    Text(if (dm == null) "¿Borrar conversación?" else "¿Borrar privado con $dmName?")
+                },
                 text = {
+                    val dm = state.activePeerId
+                    val dmName = dm?.let { id ->
+                        state.peers.firstOrNull { it.id.equals(id, true) }?.nickname ?: id.take(8)
+                    }
                     Text(
-                        text = "Se borrarán todos los mensajes de #general de la pantalla y del historial guardado. La malla, tus contactos verificados y los ajustes no se tocan.",
+                        text = if (dm == null) {
+                            "Se borrarán todos los mensajes de #general de la pantalla y del historial guardado. La malla, tus contactos verificados y los ajustes no se tocan."
+                        } else {
+                            "Se borrarán los mensajes del privado cifrado con $dmName de la pantalla y del historial guardado. Los demás chats, tus contactos verificados y los ajustes no se tocan."
+                        },
                         style = MaterialTheme.typography.bodyMedium,
                         color = pal.dim
                     )

@@ -8,13 +8,14 @@
 - **Malla real (TTL + deduplicación).** Cada dispositivo reenvía los paquetes públicos de difusión que recibe mientras les quede TTL, deduplicando ecos por `(emisor, timestamp, payload)`.
 - **Identidad y firmas Ed25519 + X25519.** Identidad persistente por dispositivo; el peer ID de 16 caracteres hex se deriva de los primeros 8 bytes del SHA-256 de la clave pública X25519 (Noise).
 - **Compatibilidad de protocolo por el aire.** Cabeceras v1/v2, compresión raw-deflate con protección contra bombas deflate, padding PKCS#7 determinista (256/512/1024/2048 B), anuncios TLV y fragmentación/reensamblado de paquetes grandes.
-- **Un solo canal (`#general`).** Chat público en tiempo real con soporte de comandos estilo IRC (`/nick`, `/me`, `/who`, `/peers`, `/theme`, `/density`, `/clear`, `/deps`, `/fp`, `/accept`, `/nodo`, `/salud`, `/help`).
+- **Chat público `#general` y privados por persona.** Comandos estilo IRC (`/nick`, `/me`, `/who`, `/peers`, `/theme`, `/density`, `/clear`, `/deps`, `/fp`, `/accept`, `/nodo`, `/salud`, `/dm`, `/general`, `/help`).
 - **Bienvenida de apodo.** En instalaciones nuevas, BlueBl propone un apodo a partir del modelo del teléfono con un sufijo al azar (editable y con dado para pedir otro) y lo guarda como nombre visible en la malla.
 - **Atajos con botón.** La carita dentro de la barra de mensajes abre «Atajos del chat»: `/me`, `/who`, `/fp`, `/salud`, `/nodo`, `/theme` y `/help` sin escribir el comando. El catálogo agrupado completo está en Ajustes → «Ayuda y comandos», con chapitas *Botón* / *Solo texto* y la leyenda de la malla.
 - **Menciones `@apodo`.** Menciona a alguien que esté en la malla (sin distinguir mayúsculas) y su burbuja se resalta con la chapita «te mencionó»; la notificación de fondo también lo avisa. Si no hay mención a alguien activo, el mensaje sigue viajando como texto plano.
+- **Privados cifrados (solo alcance directo).** Toca a alguien en «Personas cerca» y pulsa **Privado** (o usa `/dm APODO`): un hilo privado por persona, cifrado de extremo a extremo con X25519 + HKDF-SHA256 + ChaCha20-Poly1305 y firmado con Ed25519. Cada paquete se dirige al peer ID del destinatario con TTL 1 y viaja **solo** por el enlace BLE directo: sin difusión, sin relevo y sin guardarse si no está cerca. La cabecera indica el estado del enlace, las burbujas privadas llevan candado y `/general` (o la flecha) vuelve al chat público; el historial, borrado y bloqueo son por hilo.
 - **Huellas digitales para verificar contactos.** Compara huellas SHA-256 4x4 para confirmar la identidad de un dispositivo cercano y marcarlo como verificado (`★`) con `/fp` y `/accept`.
-- **Historial persistente.** Los mensajes de `#general` sobreviven al cierre de la app (máx. 500 líneas, guardadas en el almacenamiento privado).
-- **Borrar conversación.** Botón de papelera en el chat y opción «Borrar conversación» en Ajustes (con confirmación) para vaciar `#general` y su historial; también con `/clear`.
+- **Historial persistente.** Los mensajes de `#general` y de cada privado sobreviven al cierre de la app (máx. 500 líneas, guardadas en el almacenamiento privado).
+- **Borrar conversación.** Botón de papelera en el chat y opción «Borrar conversación» en Ajustes (con confirmación) para vaciar el hilo abierto (`#general` o el privado activo) y su historial; también con `/clear`.
 - **Bloquear o silenciar contactos.** Mantén pulsado un mensaje o toca un dispositivo en «Personas cerca» para bloquearlo: sus mensajes se ocultan del chat y no generan notificaciones. Se gestiona y desbloquea desde Ajustes → «Contactos bloqueados».
 - **Privacidad de verdad.** Sin permiso de internet, sin cuentas, sin analítica, sin anuncios y sin copias de seguridad en la nube (`allowBackup=false`). Política de privacidad en [docs/privacy.html](docs/privacy.html), publicada en [GitHub Pages](https://l3ib0r.github.io/Bluebl-Android/privacy.html).
 - **Notificaciones con respuesta rápida.** Cuando la app está en segundo plano avisa de los mensajes nuevos y permite responder desde la propia notificación.
@@ -64,7 +65,7 @@ primer plano, assets y guía paso a paso) vive en
 
 ## Versión
 
-La versión actual es **0.3.0** (`versionCode 8`). Consulta el
+La versión actual es **0.4.0** (`versionCode 9`). Consulta el
 [CHANGELOG](CHANGELOG.md) para el detalle de cambios.
 
 ## Agradecimientos

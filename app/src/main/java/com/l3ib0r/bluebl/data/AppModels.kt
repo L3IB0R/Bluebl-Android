@@ -109,7 +109,9 @@ data class ChatLine(
     val sender: String,
     val text: String,
     val senderId: String = "",
-    val mentionedMe: Boolean = false
+    val mentionedMe: Boolean = false,
+    /**null = #general; si no, peer ID del hilo privado cifrado con esa persona. */
+    val chatPeerId: String? = null
 ) {
     companion object {
         private var seq = 0L
@@ -125,7 +127,18 @@ data class Peer(
     val noisePublic: String,
     val signingPublic: String,
     val lastSeenMs: Long = System.currentTimeMillis(),
-    val verified: Boolean = false
+    val verified: Boolean = false,
+    /** Hay un enlace BLE directo ahora mismo (requisito del privado). */
+    val direct: Boolean = false,
+    /** El anuncio declara la capacidad de privados cifrados. */
+    val canPrivate: Boolean = false
+)
+
+/** Resumen de un hilo privado para reabrirlo desde Personas cerca. */
+data class PrivateThreadSummary(
+    val peerId: String,
+    val title: String,
+    val lastText: String
 )
 
 data class RadioCheck(
@@ -139,10 +152,14 @@ sealed interface MeshEvent {
         val id: String,
         val nickname: String,
         val noisePublic: String,
-        val signingPublic: String
+        val signingPublic: String,
+        val canPrivate: Boolean = false
     ) : MeshEvent
 
     data class PeerLeft(val id: String) : MeshEvent
+
+    /** Cambió el enlace directo con un peer (para habilitar o no el privado). */
+    data class PeerLink(val id: String, val direct: Boolean) : MeshEvent
 
     data class Message(
         val from: String,
@@ -150,6 +167,13 @@ sealed interface MeshEvent {
         val channel: String?,
         val text: String,
         val mentions: List<String> = emptyList()
+    ) : MeshEvent
+
+    /** Mensaje privado ya verificado y descifrado por el motor. */
+    data class PrivateMessage(
+        val from: String,
+        val nick: String?,
+        val text: String
     ) : MeshEvent
 
     data class Status(val text: String) : MeshEvent

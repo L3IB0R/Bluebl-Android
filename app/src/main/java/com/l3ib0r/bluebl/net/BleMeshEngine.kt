@@ -34,12 +34,15 @@ import android.os.Looper
 import android.os.ParcelUuid
 import androidx.core.content.ContextCompat
 import com.l3ib0r.bluebl.crypto.Identity
+import com.l3ib0r.bluebl.crypto.PrivateChat
+import com.l3ib0r.bluebl.crypto.hexToBytesOrNull
 import com.l3ib0r.bluebl.crypto.toHex
 import com.l3ib0r.bluebl.data.GENERAL_CHANNEL
 import com.l3ib0r.bluebl.data.MeshEvent
 import com.l3ib0r.bluebl.data.Mentions
 import com.l3ib0r.bluebl.data.RadioCheck
 import com.l3ib0r.bluebl.proto.Announcement
+import com.l3ib0r.bluebl.proto.Capabilities
 import com.l3ib0r.bluebl.proto.ChatMessage
 import com.l3ib0r.bluebl.proto.Fragment
 import com.l3ib0r.bluebl.proto.MeshFrag
@@ -172,6 +175,15 @@ class BleMeshEngine(
     private val subscribedCentrals = ConcurrentHashMap<String, BluetoothDevice>()
     private val centralMtu = ConcurrentHashMap<String, Int>()
     private val addressToPeerHex = ConcurrentHashMap<String, String>()
+
+    private data class PeerKeys(
+        val noisePublic: ByteArray,
+        val signingPublic: ByteArray,
+        val canPrivate: Boolean
+    )
+
+    /** Claves públicas anunciadas por cada peer (para cifrar y verificar privados). */
+    private val peerKeys = ConcurrentHashMap<String, PeerKeys>()
 
     private val notifyMutex = Mutex()
     @Volatile
@@ -444,6 +456,65 @@ class BleMeshEngine(
         return sent
     }
 
+    /**
+     * Envía un privado cifrado (sobre v1) SOLO por enlace directo con ese
+     * peer: nunca se reenvía ni se guarda para cuando vuelva a estar cerca.
+     */
+    fun sendPrivateText(peerHex: String, peerNoiseHex: String, text: String): Boolean {
+        if (!running) return false
+        val clean = text.trim()
+        if (clean.isEmpty()) return false
+        val idHex = peerHex.trim().lowercase()
+        val recipient = idHex.hexToBytesOrNull() ?: return false
+        if (recipient.size != 8) return false
+        val peerNoise = peerNoiseHex.trim().hexToBytesOrNull() ?: return false
+        if (peerNoise.size != 32) return false
+        val (links, centrals) = directTargets(idHex)
+        if (links.isEmpty() && centrals.isEmpty()) return false
+        return try {
+            val now = System.currentTimeMillis()
+            val envelope = PrivateChat.seal(
+                identity = identity,
+                peerNoisePublic = peerNoise,
+                recipientId = recipient,
+                senderNickname = nickname,
+                text = clean,
+                timestampMs = now
+            )
+            val pkt = Packet(
+                msgType = MsgType.MESSAGE,
+                ttl = 1,
+                timestamp = now,
+                sender = identity.peerId(),
+                recipient = recipient,
+                payload = envelope
+            )
+            pkt.sign(identity)
+            scope.launch {
+                lastCharValue = runCatching { pkt.encode(false) }.getOrDefault(lastCharValue)
+                for (link in links) sendPacketToLink(link, pkt)
+                for (dev in centrals) notifyPacketToCentral(dev, pkt)
+            }
+            packetsSentCount.incrementAndGet()
+            lastDiagEvent = "Privado cifrado a ${idHex.take(8)}"
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun directTargets(peerHex: String): Pair<List<PeerLink>, List<BluetoothDevice>> {
+        val id = peerHex.trim().lowercase()
+        if (id.isEmpty()) return emptyList<PeerLink>() to emptyList()
+        val links = centralLinks.values.filter {
+            it.ready && it.peerHex?.equals(id, ignoreCase = true) == true
+        }
+        val centrals = subscribedCentrals.entries
+            .filter { (addr, _) -> addressToPeerHex[addr]?.equals(id, ignoreCase = true) == true }
+            .map { it.value }
+        return links to centrals
+    }
+
     fun sendPacket(packet: Packet): Boolean {
         if (!running) return false
         return try {
@@ -461,7 +532,8 @@ class BleMeshEngine(
             val ann = Announcement(
                 nickname = nickname,
                 noisePublic = identity.noisePublic(),
-                signingPublic = identity.signingPublic()
+                signingPublic = identity.signingPublic(),
+                capabilities = Capabilities(PrivateChat.CAP_PRIVATE)
             )
             val pkt = Packet(
                 msgType = MsgType.ANNOUNCE,
@@ -797,8 +869,12 @@ class BleMeshEngine(
                         }
                         mainHandler.post { runCatching { gatt.close() } }
                         val hexId = removed.peerHex ?: addressToPeerHex.remove(addr) ?: peerHexHint
-                        if (hexId != null && !hasActiveLinkForPeer(hexId)) {
-                            scope.launch { _events.emit(MeshEvent.PeerLeft(hexId)) }
+                        if (hexId != null) {
+                            val stillDirect = hasDirectLink(hexId)
+                            scope.launch {
+                                if (stillDirect) _events.emit(MeshEvent.PeerLink(hexId, true))
+                                else _events.emit(MeshEvent.PeerLeft(hexId))
+                            }
                         }
                     } ?: run {
                         negotiatedLinkMtu.remove(addr)
@@ -808,8 +884,12 @@ class BleMeshEngine(
                         }
                         mainHandler.post { runCatching { gatt.close() } }
                         val hexId = addressToPeerHex.remove(addr) ?: peerHexHint
-                        if (hexId != null && !hasActiveLinkForPeer(hexId)) {
-                            scope.launch { _events.emit(MeshEvent.PeerLeft(hexId)) }
+                        if (hexId != null) {
+                            val stillDirect = hasDirectLink(hexId)
+                            scope.launch {
+                                if (stillDirect) _events.emit(MeshEvent.PeerLink(hexId, true))
+                                else _events.emit(MeshEvent.PeerLeft(hexId))
+                            }
                         }
                     }
                 }
@@ -991,8 +1071,14 @@ class BleMeshEngine(
                 subscribedCentrals.remove(addr)
                 centralMtu.remove(addr)
                 val hexId = addressToPeerHex.remove(addr)
-                if (hexId != null && !hasActiveLinkForPeer(hexId)) {
-                    scope.launch { _events.emit(MeshEvent.PeerLeft(hexId)) }
+                if (hexId != null) {
+                    if (hasDirectLink(hexId)) {
+                        scope.launch { _events.emit(MeshEvent.PeerLink(hexId, true)) }
+                    } else {
+                        // Puede seguir en alcance por otro enlace o por la malla:
+                        // se marca sin enlace directo en vez de desaparecer.
+                        scope.launch { _events.emit(MeshEvent.PeerLink(hexId, false)) }
+                    }
                 }
             }
         }
@@ -1057,6 +1143,10 @@ class BleMeshEngine(
                     lastDiagEvent = "Central suscrito (${device.address.takeLast(8)})"
                 } else {
                     subscribedCentrals.remove(device.address)
+                    val hexId = addressToPeerHex[device.address]
+                    if (hexId != null && !hasDirectLink(hexId)) {
+                        scope.launch { _events.emit(MeshEvent.PeerLink(hexId, false)) }
+                    }
                 }
             }
             if (responseNeeded) {
@@ -1075,10 +1165,13 @@ class BleMeshEngine(
         }
     }
 
-    private fun hasActiveLinkForPeer(peerHex: String): Boolean {
-        if (centralLinks.values.any { it.peerHex == peerHex }) return true
-        return addressToPeerHex.entries.any { (addr, id) ->
-            id == peerHex && subscribedCentrals.containsKey(addr)
+    /** ¿Hay un enlace BLE directo con ese peer (requisito para privados)? */
+    fun hasDirectLink(peerHex: String): Boolean {
+        val id = peerHex.trim().lowercase()
+        if (id.isEmpty()) return false
+        if (centralLinks.values.any { it.peerHex?.equals(id, ignoreCase = true) == true }) return true
+        return addressToPeerHex.entries.any { (addr, pid) ->
+            pid.equals(id, ignoreCase = true) && subscribedCentrals.containsKey(addr)
         }
     }
 
@@ -1112,10 +1205,21 @@ class BleMeshEngine(
         }
 
         val senderHex = packet.sender.toHex()
-        if (fromAddress != null && senderHex.length == 16 && senderHex != identity.peerIdHex()) {
-            addressToPeerHex[fromAddress] = senderHex
+        val directed = rec != null && !rec.contentEquals(Packet.BROADCAST)
+        // Solo un ANNOUNCE que llega sin saltos (TTL intacto) o un paquete
+        // dirigido a nosotros se originó en el vecino directo de ese enlace;
+        // un announce reenviado no debe robar la identidad del enlace.
+        val directOrigin = fromAddress != null &&
+            senderHex.length == 16 && senderHex != identity.peerIdHex() &&
+            (directed || (packet.msgType == MsgType.ANNOUNCE && packet.ttl == Packet.MESSAGE_TTL_HOPS))
+        if (directOrigin) {
+            val had = hasDirectLink(senderHex)
+            addressToPeerHex[fromAddress!!] = senderHex
             centralLinks[fromAddress]?.let { link ->
                 if (link.peerHex == null) link.peerHex = senderHex
+            }
+            if (!had && hasDirectLink(senderHex)) {
+                scope.launch { _events.emit(MeshEvent.PeerLink(senderHex, true)) }
             }
         }
 
@@ -1139,6 +1243,12 @@ class BleMeshEngine(
                 val ann = runCatching { Announcement.decode(packet.payload) }.getOrNull() ?: return
                 val claimed = packet.sender.toHex()
                 if (!Identity.matchesClaimedPeerId(claimed, ann.noisePublic)) return
+                val canPrivate = ann.capabilities?.contains(PrivateChat.CAP_PRIVATE) == true
+                peerKeys[claimed] = PeerKeys(
+                    noisePublic = ann.noisePublic.copyOf(),
+                    signingPublic = ann.signingPublic.copyOf(),
+                    canPrivate = canPrivate
+                )
                 lastDiagEvent = "Recibido ANNOUNCE de ${ann.nickname}"
                 scope.launch {
                     _events.emit(
@@ -1146,7 +1256,8 @@ class BleMeshEngine(
                             id = claimed,
                             nickname = ann.nickname,
                             noisePublic = ann.noisePublic.toHex(),
-                            signingPublic = ann.signingPublic.toHex()
+                            signingPublic = ann.signingPublic.toHex(),
+                            canPrivate = canPrivate
                         )
                     )
                 }
@@ -1158,6 +1269,34 @@ class BleMeshEngine(
                 }
             }
             MsgType.MESSAGE -> {
+                if (directed) {
+                    // Privado cifrado: firma del remitente + sobre v1 + identidad.
+                    val keys = peerKeys[senderHex] ?: return
+                    if (!Identity.matchesClaimedPeerId(senderHex, keys.noisePublic)) return
+                    val sig = packet.signature ?: return
+                    if (!Identity.verifySignature(sig, packet.forSigning(), keys.signingPublic)) return
+                    val inner = PrivateChat.open(
+                        identity = identity,
+                        peerNoisePublic = keys.noisePublic,
+                        senderId = packet.sender,
+                        recipientId = myPeer,
+                        timestampMs = packet.timestamp,
+                        envelope = packet.payload
+                    ) ?: return
+                    if (!inner.isPrivate) return
+                    lastDiagEvent = "Privado de ${inner.sender}"
+                    scope.launch {
+                        _events.emit(
+                            MeshEvent.PrivateMessage(
+                                from = senderHex,
+                                nick = inner.sender,
+                                text = inner.content
+                            )
+                        )
+                    }
+                    return
+                }
+
                 val decoded = runCatching { ChatMessage.decode(packet.payload) }
                     .getOrNull()
                     ?.takeIf { it.content.isNotEmpty() && it.sender.isNotEmpty() }

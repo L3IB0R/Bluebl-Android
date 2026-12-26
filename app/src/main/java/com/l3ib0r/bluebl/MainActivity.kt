@@ -100,20 +100,22 @@ class MainActivity : ComponentActivity() {
     /** Respuesta rápida desde la notificación o apertura directa al chat. */
     private fun handleIntentExtras(intent: Intent?) {
         if (intent == null) return
+        val privatePeer = intent.getStringExtra(EXTRA_PRIVATE_PEER)
         if (intent.getBooleanExtra(EXTRA_OPEN_CHAT, false)) {
-            viewModel.openChatFromNotification()
+            viewModel.openChatFromNotification(privatePeer)
             intent.removeExtra(EXTRA_OPEN_CHAT)
+            intent.removeExtra(EXTRA_PRIVATE_PEER)
         }
         // Respuesta escrita desde la notificación (RemoteInput).
         val remoteReply = android.app.RemoteInput.getResultsFromIntent(intent)
             ?.getCharSequence(MeshNotifier.KEY_REPLY_TEXT)
             ?.toString()
         if (!remoteReply.isNullOrBlank()) {
-            viewModel.sendExternalText(remoteReply)
+            viewModel.sendExternalText(remoteReply, privatePeer)
         }
         val reply = intent.getCharSequenceExtra(EXTRA_REPLY_TEXT)?.toString()
         if (!reply.isNullOrBlank()) {
-            viewModel.sendExternalText(reply)
+            viewModel.sendExternalText(reply, privatePeer)
             intent.removeExtra(EXTRA_REPLY_TEXT)
         }
     }
@@ -187,5 +189,6 @@ class MainActivity : ComponentActivity() {
         const val KEY_NOTIF_ASKED = "notif_permission_asked"
         const val EXTRA_REPLY_TEXT = "extra_reply_text"
         const val EXTRA_OPEN_CHAT = "extra_open_chat"
+        const val EXTRA_PRIVATE_PEER = "extra_private_peer"
     }
 }

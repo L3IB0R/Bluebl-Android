@@ -51,7 +51,8 @@ object MeshNotifier {
         senderName: String,
         text: String,
         peerKey: String,
-        mentionedMe: Boolean = false
+        mentionedMe: Boolean = false,
+        privateThread: Boolean = false
     ) {
         ensureChannel(context)
         val mgr = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
@@ -61,6 +62,7 @@ object MeshNotifier {
         val openIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
             putExtra(MainActivity.EXTRA_OPEN_CHAT, true)
+            if (privateThread) putExtra(MainActivity.EXTRA_PRIVATE_PEER, peerKey)
         }
         val contentPending = PendingIntent.getActivity(
             context,
@@ -74,6 +76,7 @@ object MeshNotifier {
         val replyIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
             putExtra(MainActivity.EXTRA_OPEN_CHAT, true)
+            if (privateThread) putExtra(MainActivity.EXTRA_PRIVATE_PEER, peerKey)
         }
         val replyPending = PendingIntent.getActivity(
             context,
@@ -93,7 +96,11 @@ object MeshNotifier {
             .setAllowGeneratedReplies(true)
             .build()
 
-        val title = if (mentionedMe) "$senderName · te mencionó" else senderName
+        val title = when {
+            privateThread -> "$senderName · privado"
+            mentionedMe -> "$senderName · te mencionó"
+            else -> senderName
+        }
         val notification = NotificationCompat.Builder(context, CHANNEL_MESSAGES)
             .setSmallIcon(R.drawable.ic_mesh_notification)
             .setContentTitle(title)

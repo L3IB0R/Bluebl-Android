@@ -23,6 +23,7 @@ import com.l3ib0r.bluebl.data.Mentions
 import com.l3ib0r.bluebl.data.MeshEvent
 import com.l3ib0r.bluebl.data.Panel
 import com.l3ib0r.bluebl.data.Peer
+import com.l3ib0r.bluebl.data.PrivateThreadSummary
 import com.l3ib0r.bluebl.data.RadioCheck
 import com.l3ib0r.bluebl.data.WallpaperOption
 import com.l3ib0r.bluebl.data.Wallpapers
@@ -112,8 +113,27 @@ data class BlueBlUiState(
     val searchOpen: Boolean = false,
     val searchQuery: String = "",
     val replyTo: ChatLine? = null,
+    /** null = #general; si no, peer ID del hilo privado cifrado abierto. */
+    val activePeerId: String? = null,
     val overlay: ActiveOverlay? = null
-)
+) {
+    /** Hilos privados con historial, el más reciente primero. */
+    val privateThreads: List<PrivateThreadSummary>
+        get() {
+            val grouped = lines.filter { it.chatPeerId != null }.groupBy { it.chatPeerId!! }
+            return grouped.map { (id, ls) ->
+                val last = ls.lastOrNull {
+                    it.kind == LineKind.Peer || it.kind == LineKind.Own || it.kind == LineKind.Action
+                } ?: ls.last()
+                val name = peers.firstOrNull { it.id == id }?.nickname
+                    ?: ls.lastOrNull { it.kind == LineKind.Peer && it.sender.isNotBlank() }?.sender
+                    ?: id.take(8)
+                PrivateThreadSummary(id, name, last.text)
+            }.sortedByDescending { summary ->
+                lines.lastOrNull { it.chatPeerId == summary.peerId }?.id ?: 0L
+            }
+        }
+}
 
 class BlueBlViewModel(application: Application) : AndroidViewModel(application) {
     private val repo = ConfigRepository(application)
@@ -396,11 +416,16 @@ class BlueBlViewModel(application: Application) : AndroidViewModel(application) 
         _uiState.update { st ->
             st.copy(
                 blockedPeers = config.blockedPeers,
-                lines = st.lines.filterNot { it.senderId.equals(id, ignoreCase = true) },
+                lines = st.lines.filterNot {
+                    it.senderId.equals(id, ignoreCase = true) ||
+                        it.chatPeerId.equals(id, ignoreCase = true)
+                },
                 replyTo = st.replyTo?.takeIf { !it.senderId.equals(id, ignoreCase = true) },
+                activePeerId = st.activePeerId?.takeIf { !it.equals(id, ignoreCase = true) },
                 overlay = null
             )
         }
+        persistActiveLines()
         pushSystem("Bloqueaste a $label. Sus mensajes no se mostrarán.")
     }
 
@@ -462,12 +487,17 @@ class BlueBlViewModel(application: Application) : AndroidViewModel(application) 
             ?: id.take(8)
     }
 
-    /** Borra los mensajes de la pantalla y el historial guardado, con aviso previo. */
+    /** Borra solo la conversación abierta (#general o el privado activo). */
     fun confirmClearConversation() {
+        val active = _uiState.value.activePeerId
         historyGeneration.incrementAndGet()
-        _uiState.update {
-            it.copy(
-                lines = emptyList(),
+        val generation = historyGeneration.get()
+        var snapshot: List<ChatLine> = emptyList()
+        _uiState.update { st ->
+            val kept = st.lines.filterNot { it.chatPeerId == active }
+            snapshot = kept
+            st.copy(
+                lines = kept,
                 searchOpen = false,
                 searchQuery = "",
                 replyTo = null,
@@ -475,7 +505,52 @@ class BlueBlViewModel(application: Application) : AndroidViewModel(application) 
             )
         }
         viewModelScope.launch(Dispatchers.IO) {
-            historyMutex.withLock { chatStore.clear() }
+            historyMutex.withLock {
+                if (generation == historyGeneration.get()) {
+                    if (snapshot.isEmpty()) chatStore.clear() else chatStore.save(snapshot)
+                }
+            }
+        }
+    }
+
+    private fun persistActiveLines() {
+        val snapshot = _uiState.value.lines
+        val generation = historyGeneration.get()
+        viewModelScope.launch(Dispatchers.IO) {
+            historyMutex.withLock {
+                if (generation == historyGeneration.get()) {
+                    if (snapshot.isEmpty()) chatStore.clear() else chatStore.save(snapshot)
+                }
+            }
+        }
+    }
+
+    /** Abre el hilo privado cifrado con esa persona. */
+    fun openPrivateChat(peerId: String) {
+        val id = peerId.trim().lowercase()
+        if (id.isEmpty()) return
+        _uiState.update {
+            it.copy(
+                activePeerId = id,
+                activePanel = Panel.Chat,
+                replyTo = null,
+                searchOpen = false,
+                searchQuery = "",
+                overlay = null
+            )
+        }
+    }
+
+    /** Vuelve al chat público #general. */
+    fun openGeneralChat() {
+        _uiState.update {
+            it.copy(
+                activePeerId = null,
+                activePanel = Panel.Chat,
+                replyTo = null,
+                searchOpen = false,
+                searchQuery = ""
+            )
         }
     }
 
@@ -507,6 +582,45 @@ class BlueBlViewModel(application: Application) : AndroidViewModel(application) 
                 pushError("Comando incompleto — escribe /help para ver opciones")
             }
         } else {
+            val activePeer = _uiState.value.activePeerId
+            if (activePeer != null) {
+                val peer = _uiState.value.peers.firstOrNull { it.id == activePeer }
+                val name = peer?.nickname ?: labelForPeer(activePeer)
+                if (peer == null || !peer.direct) {
+                    _uiState.update { it.copy(inputText = "") }
+                    pushError("Sin enlace directo con $name: los privados solo viajan a quien está cerca")
+                    return
+                }
+                if (!peer.canPrivate) {
+                    _uiState.update { it.copy(inputText = "") }
+                    pushError("$name usa una versión sin privados cifrados; pídele actualizar BlueBl")
+                    return
+                }
+                val reply = _uiState.value.replyTo
+                val body = if (reply != null) {
+                    val quoted = reply.text.replace("\n", " ").take(80)
+                    "↳ ${reply.sender}: $quoted\n$trimmed"
+                } else {
+                    trimmed
+                }
+                _uiState.update { it.copy(inputText = "", replyTo = null) }
+                val sent = meshEngine.sendPrivateText(peer.id, peer.noisePublic, body)
+                if (sent) {
+                    pushLine(
+                        ChatLine(
+                            time = nowHm(),
+                            kind = LineKind.Own,
+                            sender = _uiState.value.nickname,
+                            text = body,
+                            senderId = identity.peerIdHex(),
+                            chatPeerId = activePeer
+                        )
+                    )
+                } else {
+                    pushError("No se pudo enviar el privado a $name en este momento")
+                }
+                return
+            }
             val reply = _uiState.value.replyTo
             val body = if (reply != null) {
                 val quoted = reply.text.replace("\n", " ").take(80)
@@ -534,18 +648,23 @@ class BlueBlViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    /** Texto recibido desde la respuesta rápida de una notificación. */
-    fun sendExternalText(text: String) {
+    /** Texto recibido desde la respuesta rápida de una notificación (va a su hilo). */
+    fun sendExternalText(text: String, privatePeerId: String? = null) {
         val clean = text.trim()
         if (clean.isEmpty()) return
-        _uiState.update { it.copy(activePanel = Panel.Chat) }
+        if (privatePeerId != null) openPrivateChat(privatePeerId) else openGeneralChat()
         onInputChanged(clean)
         submitInput()
     }
 
-    /** Abre el chat al llegar desde una notificación. */
-    fun openChatFromNotification() {
-        _uiState.update { it.copy(activePanel = Panel.Chat) }
+    /** Abre el chat (general o el hilo privado) al llegar desde una notificación. */
+    fun openChatFromNotification(privatePeerId: String? = null) {
+        if (privatePeerId != null) openPrivateChat(privatePeerId)
+        else {
+            _uiState.update {
+                it.copy(activePanel = Panel.Chat, activePeerId = null)
+            }
+        }
     }
 
     fun runCommand(cmd: Command) {
@@ -620,6 +739,27 @@ class BlueBlViewModel(application: Application) : AndroidViewModel(application) 
                 refreshRadioDiagnostics()
                 _uiState.update { it.copy(overlay = ActiveOverlay.Health) }
             }
+            is Command.Dm -> {
+                val target = cmd.name.trim()
+                if (target.isEmpty()) {
+                    pushError("Uso: /dm APODO — prueba /who para ver quién está cerca")
+                    return
+                }
+                val lower = target.lowercase()
+                val peer = _uiState.value.peers.firstOrNull {
+                    it.nickname.equals(target, ignoreCase = true) ||
+                        it.id.equals(lower, ignoreCase = true) ||
+                        (lower.length >= 4 && it.id.startsWith(lower))
+                }
+                when {
+                    peer == null -> pushError("No veo a «$target» cerca. Prueba /who")
+                    !peer.canPrivate -> pushError(
+                        "${peer.nickname} usa una versión sin privados cifrados; pídele actualizar BlueBl"
+                    )
+                    else -> openPrivateChat(peer.id)
+                }
+            }
+            Command.General -> openGeneralChat()
             is Command.Unknown -> {
                 pushError("Comando desconocido: /${cmd.name}")
             }
@@ -862,7 +1002,9 @@ class BlueBlViewModel(application: Application) : AndroidViewModel(application) 
                         nickname = event.nickname,
                         noisePublic = event.noisePublic,
                         signingPublic = event.signingPublic,
-                        verified = config.verifiedPeers.contains(event.id.lowercase())
+                        verified = config.verifiedPeers.contains(event.id.lowercase()),
+                        direct = meshEngine.hasDirectLink(event.id),
+                        canPrivate = event.canPrivate
                     )
                     _uiState.update {
                         it.copy(
@@ -882,7 +1024,9 @@ class BlueBlViewModel(application: Application) : AndroidViewModel(application) 
                             noisePublic = event.noisePublic,
                             signingPublic = event.signingPublic,
                             lastSeenMs = System.currentTimeMillis(),
-                            verified = config.verifiedPeers.contains(event.id.lowercase())
+                            verified = config.verifiedPeers.contains(event.id.lowercase()),
+                            direct = meshEngine.hasDirectLink(event.id),
+                            canPrivate = event.canPrivate
                         )
                         st.copy(
                             peers = updated,
@@ -891,6 +1035,58 @@ class BlueBlViewModel(application: Application) : AndroidViewModel(application) 
                     }
                 }
                 renamePeerLines(event.id, event.nickname)
+            }
+            is MeshEvent.PeerLink -> {
+                _uiState.update { st ->
+                    st.copy(
+                        peers = st.peers.map {
+                            if (it.id.equals(event.id, ignoreCase = true)) {
+                                it.copy(direct = event.direct)
+                            } else it
+                        }
+                    )
+                }
+            }
+            is MeshEvent.PrivateMessage -> {
+                if (event.from.equals(identity.peerIdHex(), ignoreCase = true)) return
+                if (config.blockedPeers.contains(event.from.lowercase())) return
+                val senderName = _uiState.value.peers.firstOrNull {
+                    it.id.equals(event.from, ignoreCase = true)
+                }?.nickname ?: event.nick?.takeIf { it.isNotEmpty() } ?: event.from.take(8)
+                pushLine(
+                    ChatLine(
+                        time = nowHm(),
+                        kind = LineKind.Peer,
+                        sender = senderName,
+                        text = event.text,
+                        senderId = event.from,
+                        chatPeerId = event.from.lowercase()
+                    )
+                )
+                // Si estás en otra conversación, aviso discreto en #general.
+                val activeNow = _uiState.value.activePeerId
+                if (activeNow == null || !activeNow.equals(event.from, ignoreCase = true)) {
+                    pushLine(
+                        ChatLine(
+                            time = nowHm(),
+                            kind = LineKind.System,
+                            sender = "",
+                            text = "🔒 Mensaje privado de $senderName — ábrelo en Personas cerca",
+                            chatPeerId = null
+                        ),
+                        toActiveConversation = false
+                    )
+                }
+                val app = getApplication<Application>()
+                if (!MeshNotifier.appInForeground && BackgroundPowerHelper.hasNotificationPermission(app)) {
+                    MeshNotifier.notifyMessage(
+                        context = app,
+                        senderName = senderName,
+                        text = event.text,
+                        peerKey = event.from,
+                        privateThread = true
+                    )
+                }
             }
             is MeshEvent.PeerLeft -> {
                 val leaving = _uiState.value.peers.firstOrNull { it.id == event.id }
@@ -923,7 +1119,8 @@ class BlueBlViewModel(application: Application) : AndroidViewModel(application) 
                         text = event.text,
                         senderId = event.from,
                         mentionedMe = mentionedMe
-                    )
+                    ),
+                    toActiveConversation = false
                 )
                 val app = getApplication<Application>()
                 if (!MeshNotifier.appInForeground && BackgroundPowerHelper.hasNotificationPermission(app)) {
@@ -963,10 +1160,13 @@ class BlueBlViewModel(application: Application) : AndroidViewModel(application) 
         pushLine(ChatLine(time = nowHm(), kind = LineKind.Error, sender = "", text = text))
     }
 
-    private fun pushLine(line: ChatLine) {
+    private fun pushLine(line: ChatLine, toActiveConversation: Boolean = true) {
         var snapshot: List<ChatLine> = emptyList()
         _uiState.update { st ->
-            val next = (st.lines + line).let {
+            val routed = if (line.chatPeerId == null && toActiveConversation) {
+                line.copy(chatPeerId = st.activePeerId)
+            } else line
+            val next = (st.lines + routed).let {
                 if (it.size > 2000) it.takeLast(2000) else it
             }
             snapshot = next
