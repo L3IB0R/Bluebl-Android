@@ -11,6 +11,7 @@
 - **Un solo canal (`#general`).** Chat público en tiempo real con soporte de comandos estilo IRC (`/nick`, `/me`, `/who`, `/peers`, `/theme`, `/density`, `/clear`, `/deps`, `/fp`, `/accept`, `/nodo`, `/salud`, `/help`).
 - **Bienvenida de apodo.** En instalaciones nuevas, BlueBl propone un apodo a partir del modelo del teléfono con un sufijo al azar (editable y con dado para pedir otro) y lo guarda como nombre visible en la malla.
 - **Atajos con botón.** La carita dentro de la barra de mensajes abre «Atajos del chat»: `/me`, `/who`, `/fp`, `/salud`, `/nodo`, `/theme` y `/help` sin escribir el comando. El catálogo agrupado completo está en Ajustes → «Ayuda y comandos», con chapitas *Botón* / *Solo texto* y la leyenda de la malla.
+- **Menciones `@apodo`.** Menciona a alguien que esté en la malla (sin distinguir mayúsculas) y su burbuja se resalta con la chapita «te mencionó»; la notificación de fondo también lo avisa. Si no hay mención a alguien activo, el mensaje sigue viajando como texto plano.
 - **Huellas digitales para verificar contactos.** Compara huellas SHA-256 4x4 para confirmar la identidad de un dispositivo cercano y marcarlo como verificado (`★`) con `/fp` y `/accept`.
 - **Historial persistente.** Los mensajes de `#general` sobreviven al cierre de la app (máx. 500 líneas, guardadas en el almacenamiento privado).
 - **Borrar conversación.** Botón de papelera en el chat y opción «Borrar conversación» en Ajustes (con confirmación) para vaciar `#general` y su historial; también con `/clear`.
@@ -63,7 +64,7 @@ primer plano, assets y guía paso a paso) vive en
 
 ## Versión
 
-La versión actual es **0.2.5** (`versionCode 7`). Consulta el
+La versión actual es **0.3.0** (`versionCode 8`). Consulta el
 [CHANGELOG](CHANGELOG.md) para el detalle de cambios.
 
 ## Agradecimientos

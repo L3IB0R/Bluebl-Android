@@ -46,7 +46,13 @@ object MeshNotifier {
     private fun idFor(peerKey: String): Int =
         BASE_ID + (peerKey.hashCode() and 0x7fffffff) % 800
 
-    fun notifyMessage(context: Context, senderName: String, text: String, peerKey: String) {
+    fun notifyMessage(
+        context: Context,
+        senderName: String,
+        text: String,
+        peerKey: String,
+        mentionedMe: Boolean = false
+    ) {
         ensureChannel(context)
         val mgr = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
         val id = idFor(peerKey)
@@ -87,9 +93,10 @@ object MeshNotifier {
             .setAllowGeneratedReplies(true)
             .build()
 
+        val title = if (mentionedMe) "$senderName · te mencionó" else senderName
         val notification = NotificationCompat.Builder(context, CHANNEL_MESSAGES)
             .setSmallIcon(R.drawable.ic_mesh_notification)
-            .setContentTitle(senderName)
+            .setContentTitle(title)
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)

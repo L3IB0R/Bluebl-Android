@@ -108,7 +108,8 @@ data class ChatLine(
     val kind: LineKind,
     val sender: String,
     val text: String,
-    val senderId: String = ""
+    val senderId: String = "",
+    val mentionedMe: Boolean = false
 ) {
     companion object {
         private var seq = 0L
@@ -147,7 +148,8 @@ sealed interface MeshEvent {
         val from: String,
         val nick: String?,
         val channel: String?,
-        val text: String
+        val text: String,
+        val mentions: List<String> = emptyList()
     ) : MeshEvent
 
     data class Status(val text: String) : MeshEvent

@@ -19,6 +19,7 @@ import com.l3ib0r.bluebl.data.FontChoice
 import com.l3ib0r.bluebl.data.FontScaleOption
 import com.l3ib0r.bluebl.data.GENERAL_CHANNEL
 import com.l3ib0r.bluebl.data.LineKind
+import com.l3ib0r.bluebl.data.Mentions
 import com.l3ib0r.bluebl.data.MeshEvent
 import com.l3ib0r.bluebl.data.Panel
 import com.l3ib0r.bluebl.data.Peer
@@ -524,7 +525,9 @@ class BlueBlViewModel(application: Application) : AndroidViewModel(application) 
                     senderId = identity.peerIdHex()
                 )
             )
-            val sent = meshEngine.sendBroadcastText(body)
+            val activeNicks = _uiState.value.peers.map { it.nickname }
+            val mentions = Mentions.extract(body, activeNicks)
+            val sent = meshEngine.sendBroadcastText(body, mentions)
             if (!sent && _uiState.value.radioReady) {
                 pushError("No se pudo enviar el mensaje por Bluetooth en este momento")
             }
@@ -911,13 +914,15 @@ class BlueBlViewModel(application: Application) : AndroidViewModel(application) 
                 val senderName = _uiState.value.peers.firstOrNull { it.id == event.from }?.nickname
                     ?: event.nick?.takeIf { it.isNotEmpty() }
                     ?: event.from.take(8)
+                val mentionedMe = Mentions.mentionsMe(event.mentions, _uiState.value.nickname)
                 pushLine(
                     ChatLine(
                         time = nowHm(),
                         kind = LineKind.Peer,
                         sender = senderName,
                         text = event.text,
-                        senderId = event.from
+                        senderId = event.from,
+                        mentionedMe = mentionedMe
                     )
                 )
                 val app = getApplication<Application>()
@@ -926,7 +931,8 @@ class BlueBlViewModel(application: Application) : AndroidViewModel(application) 
                         context = app,
                         senderName = senderName,
                         text = event.text,
-                        peerKey = event.from
+                        peerKey = event.from,
+                        mentionedMe = mentionedMe
                     )
                 }
             }

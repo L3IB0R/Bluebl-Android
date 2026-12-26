@@ -59,19 +59,28 @@ class ChatStore(filesDir: File, val maxLines: Int = DEFAULT_MAX_LINES) {
             b64(line.time),
             b64(line.sender),
             b64(line.text),
-            b64(line.senderId)
+            b64(line.senderId),
+            if (line.mentionedMe) "1" else "0"
         ).joinToString("\t")
 
         fun decodeLine(raw: String): ChatLine? {
             if (raw.isBlank()) return null
             val parts = raw.split('\t')
-            if (parts.size != 5) return null
+            if (parts.size != 5 && parts.size != 6) return null
             val kind = runCatching { LineKind.valueOf(parts[0]) }.getOrNull() ?: return null
             val time = unb64(parts[1]) ?: return null
             val sender = unb64(parts[2]) ?: return null
             val text = unb64(parts[3]) ?: return null
             val senderId = unb64(parts[4]) ?: return null
-            return ChatLine(time = time, kind = kind, sender = sender, text = text, senderId = senderId)
+            val mentionedMe = parts.size == 6 && parts[5] == "1"
+            return ChatLine(
+                time = time,
+                kind = kind,
+                sender = sender,
+                text = text,
+                senderId = senderId,
+                mentionedMe = mentionedMe
+            )
         }
     }
 }

@@ -1329,6 +1329,14 @@ private fun ChatBubbleRow(
                 bottomStart = if (isLastInGroup) 18.dp else 10.dp
             )
             val senderColor = Themes.avatarColorFor(line.senderId.ifBlank { line.sender }, pal.isLight)
+            val mentioned = line.mentionedMe
+            val bubbleColor = when {
+                mentioned && highContrast -> pal.accent.copy(alpha = 0.32f)
+                mentioned -> pal.accent.copy(alpha = 0.16f)
+                highContrast -> pal.peerBubbleBg
+                else -> pal.glassSurface
+            }
+            val bubbleBorder = if (mentioned) BorderStroke(1.4.dp, pal.accent) else peerBorder
             Row(
                 modifier = modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Start,
@@ -1336,9 +1344,9 @@ private fun ChatBubbleRow(
             ) {
                 Surface(
                     shape = shape,
-                    color = if (highContrast) pal.peerBubbleBg else pal.glassSurface,
+                    color = bubbleColor,
                     shadowElevation = 0.dp,
-                    border = peerBorder,
+                    border = bubbleBorder,
                     modifier = Modifier
                         .widthIn(min = 88.dp, max = 300.dp)
                         .combinedClickable(
@@ -1347,6 +1355,21 @@ private fun ChatBubbleRow(
                         )
                 ) {
                     Column(modifier = Modifier.padding(horizontal = bubblePadH, vertical = bubblePadV)) {
+                        if (mentioned) {
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = pal.accent,
+                                modifier = Modifier.padding(bottom = 5.dp)
+                            ) {
+                                Text(
+                                    text = "te mencionó",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = pal.onAccent,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                )
+                            }
+                        }
                         if (isFirstInGroup) {
                             Text(
                                 text = "${if (verified) "★ " else ""}${line.sender}",

@@ -37,6 +37,7 @@ import com.l3ib0r.bluebl.crypto.Identity
 import com.l3ib0r.bluebl.crypto.toHex
 import com.l3ib0r.bluebl.data.GENERAL_CHANNEL
 import com.l3ib0r.bluebl.data.MeshEvent
+import com.l3ib0r.bluebl.data.Mentions
 import com.l3ib0r.bluebl.data.RadioCheck
 import com.l3ib0r.bluebl.proto.Announcement
 import com.l3ib0r.bluebl.proto.ChatMessage
@@ -419,12 +420,23 @@ class BleMeshEngine(
         }
     }
 
-    fun sendBroadcastText(text: String): Boolean {
+    fun sendBroadcastText(text: String, mentions: List<String> = emptyList()): Boolean {
+        val cleanMentions = Mentions.normalize(mentions)
+        val payload = if (cleanMentions.isEmpty()) {
+            // Sin menciones: texto plano, exactamente como siempre.
+            text.toByteArray(Charsets.UTF_8)
+        } else {
+            ChatMessage(
+                sender = nickname,
+                content = text,
+                mentions = cleanMentions
+            ).encode()
+        }
         val pkt = Packet(
             msgType = MsgType.MESSAGE,
             sender = identity.peerId(),
             recipient = Packet.BROADCAST.copyOf(),
-            payload = text.toByteArray(Charsets.UTF_8)
+            payload = payload
         )
         pkt.sign(identity)
         val sent = sendPacket(pkt)
@@ -1153,16 +1165,19 @@ class BleMeshEngine(
                 val text: String
                 val channel: String?
                 val nick: String?
+                val mentions: List<String>
                 if (decoded != null) {
                     text = decoded.content
                     channel = decoded.channel
                     nick = decoded.sender
+                    mentions = Mentions.normalize(decoded.mentions)
                 } else {
                     val plain = decodeStrictOrNull(packet.payload) ?: return
                     if (!isPlainChat(plain)) return
                     text = plain
                     channel = null
                     nick = null
+                    mentions = emptyList()
                 }
 
                 if (text.isEmpty()) return
@@ -1176,7 +1191,8 @@ class BleMeshEngine(
                             from = fromHex,
                             nick = nick,
                             channel = channel,
-                            text = text
+                            text = text,
+                            mentions = mentions
                         )
                     )
                 }

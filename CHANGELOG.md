@@ -2,6 +2,28 @@
 
 Todas las versiones notables de BlueBl (Android).
 
+## [0.3.0] — 2026-12-25
+
+### Añadido
+
+- **Menciones con `@apodo`.** Escribe `@` seguido del apodo de alguien que
+  esté en la malla (sin distinguir mayúsculas) y el mensaje viaja como
+  `ChatMessage` binario con la lista `mentions`; si no mencionas a nadie
+  activo, se envía como texto plano de siempre.
+- **Aviso de mención.** Cuando un mensaje te menciona, su burbuja se resalta
+  con el borde coral y la chapita **«te mencionó»**, y la notificación de
+  fondo lleva ese mismo texto (`Remitente · te mencionó`). Los avisos
+  normales siguen igual.
+- **Persistencia de la marca de mención** en el historial local, compatible
+  con los historiales anteriores.
+- **Terminal `bluebl` 0.2.0:** también resalta las menciones recibidas
+  («te mencionó») y envía `@apodo` como `ChatMessage` binario, con un
+  fixture cruzado Kotlin↔Rust para verificar el mismo formato por el aire.
+
+### Cambiado
+
+- Versión 0.3.0 (`versionCode 8`).
+
 ## [0.2.5] — 2026-12-25
 
 ### Añadido
