@@ -69,6 +69,7 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.DoneAll
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.Mood
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.People
 import androidx.compose.material.icons.rounded.PowerSettingsNew
@@ -122,6 +123,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.l3ib0r.bluebl.R
 import com.l3ib0r.bluebl.data.ChatLine
+import com.l3ib0r.bluebl.data.Commands
 import com.l3ib0r.bluebl.data.Density
 import com.l3ib0r.bluebl.data.LineKind
 import com.l3ib0r.bluebl.data.Panel
@@ -131,11 +133,6 @@ import com.l3ib0r.bluebl.ui.theme.LocalHighContrast
 import com.l3ib0r.bluebl.ui.theme.LocalReduceMotion
 import com.l3ib0r.bluebl.ui.theme.Themes
 import kotlinx.coroutines.launch
-
-private val SLASH_SUGGESTIONS = listOf(
-    "/nick ", "/who", "/theme", "/clear", "/help",
-    "/fp", "/accept ", "/salud", "/nodo"
-)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -291,7 +288,9 @@ fun BlueBlAppScreen(
                                         onSearchQueryChanged = viewModel::onSearchQueryChanged,
                                         onMessageLongPress = viewModel::openMessageActions,
                                         onCancelReply = viewModel::cancelReply,
-                                        onClearChat = viewModel::openClearConfirm
+                                        onClearChat = viewModel::openClearConfirm,
+                                        onQuickAction = viewModel::runQuickAction,
+                                        onSendAction = viewModel::performAction
                                     )
                                 }
                             }
@@ -332,7 +331,9 @@ fun BlueBlAppScreen(
                                         onSearchQueryChanged = viewModel::onSearchQueryChanged,
                                         onMessageLongPress = viewModel::openMessageActions,
                                         onCancelReply = viewModel::cancelReply,
-                                        onClearChat = viewModel::openClearConfirm
+                                        onClearChat = viewModel::openClearConfirm,
+                                        onQuickAction = viewModel::runQuickAction,
+                                        onSendAction = viewModel::performAction
                                     )
                                 }
                             }
@@ -623,7 +624,9 @@ private fun ChatPane(
     onSearchQueryChanged: (String) -> Unit = {},
     onMessageLongPress: (ChatLine) -> Unit = {},
     onCancelReply: () -> Unit = {},
-    onClearChat: () -> Unit = {}
+    onClearChat: () -> Unit = {},
+    onQuickAction: (QuickAction) -> Unit = {},
+    onSendAction: (String) -> Unit = {}
 ) {
     val pal = LocalBlueBlPalette.current
     val reduceMotion = LocalReduceMotion.current
@@ -631,6 +634,7 @@ private fun ChatPane(
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     var inputFocused by remember { mutableStateOf(false) }
+    var showQuickSheet by remember { mutableStateOf(false) }
     val searchFocus = remember { FocusRequester() }
 
     LaunchedEffect(state.searchOpen) {
@@ -863,7 +867,7 @@ private fun ChatPane(
 
                 // Slash command autocomplete bar
                 AnimatedVisibility(visible = state.inputText.startsWith('/')) {
-                    val filtered = SLASH_SUGGESTIONS.filter {
+                    val filtered = Commands.slashSuggestions.filter {
                         it.startsWith(state.inputText.lowercase()) || state.inputText == "/"
                     }
                     if (filtered.isNotEmpty()) {
@@ -937,7 +941,7 @@ private fun ChatPane(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 6.dp),
+                                .padding(start = 16.dp, end = 2.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Box(
@@ -975,6 +979,18 @@ private fun ChatPane(
                                         .fillMaxWidth()
                                         .onFocusChanged { inputFocused = it.isFocused }
                                         .testTag("chat_input_field")
+                                )
+                            }
+                            IconButton(
+                                onClick = { showQuickSheet = true },
+                                modifier = Modifier
+                                    .size(44.dp)
+                                    .testTag("chat_quick_commands_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Mood,
+                                    contentDescription = "Atajos del chat",
+                                    tint = if (showQuickSheet) pal.accent else pal.dim
                                 )
                             }
                         }
@@ -1030,6 +1046,14 @@ private fun ChatPane(
                 }
             }
         }
+    }
+
+    if (showQuickSheet) {
+        QuickCommandsSheet(
+            onDismiss = { showQuickSheet = false },
+            onAction = onQuickAction,
+            onSendAction = onSendAction
+        )
     }
 }
 

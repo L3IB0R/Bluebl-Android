@@ -9,6 +9,8 @@
 - **Identidad y firmas Ed25519 + X25519.** Identidad persistente por dispositivo; el peer ID de 16 caracteres hex se deriva de los primeros 8 bytes del SHA-256 de la clave pública X25519 (Noise).
 - **Compatibilidad de protocolo por el aire.** Cabeceras v1/v2, compresión raw-deflate con protección contra bombas deflate, padding PKCS#7 determinista (256/512/1024/2048 B), anuncios TLV y fragmentación/reensamblado de paquetes grandes.
 - **Un solo canal (`#general`).** Chat público en tiempo real con soporte de comandos estilo IRC (`/nick`, `/me`, `/who`, `/peers`, `/theme`, `/density`, `/clear`, `/deps`, `/fp`, `/accept`, `/nodo`, `/salud`, `/help`).
+- **Bienvenida de apodo.** En instalaciones nuevas, BlueBl propone un apodo a partir del modelo del teléfono con un sufijo al azar (editable y con dado para pedir otro) y lo guarda como nombre visible en la malla.
+- **Atajos con botón.** La carita dentro de la barra de mensajes abre «Atajos del chat»: `/me`, `/who`, `/fp`, `/salud`, `/nodo`, `/theme` y `/help` sin escribir el comando. El catálogo agrupado completo está en Ajustes → «Ayuda y comandos», con chapitas *Botón* / *Solo texto* y la leyenda de la malla.
 - **Huellas digitales para verificar contactos.** Compara huellas SHA-256 4x4 para confirmar la identidad de un dispositivo cercano y marcarlo como verificado (`★`) con `/fp` y `/accept`.
 - **Historial persistente.** Los mensajes de `#general` sobreviven al cierre de la app (máx. 500 líneas, guardadas en el almacenamiento privado).
 - **Borrar conversación.** Botón de papelera en el chat y opción «Borrar conversación» en Ajustes (con confirmación) para vaciar `#general` y su historial; también con `/clear`.
@@ -61,7 +63,7 @@ primer plano, assets y guía paso a paso) vive en
 
 ## Versión
 
-La versión actual es **0.2.4** (`versionCode 6`). Consulta el
+La versión actual es **0.2.5** (`versionCode 7`). Consulta el
 [CHANGELOG](CHANGELOG.md) para el detalle de cambios.
 
 ## Agradecimientos

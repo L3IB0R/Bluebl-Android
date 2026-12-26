@@ -210,6 +210,9 @@ fun SettingsFullScreen(
                                 viewModel = viewModel,
                                 modifier = contentMod
                             )
+                            SettingsSection.Commands -> CommandsHelpPane(
+                                modifier = contentMod
+                            )
                         }
                     }
                 }
@@ -346,6 +349,18 @@ private fun SettingsRootPane(
         ) {
             Column {
                 SettingsRowItem(
+                    icon = Icons.AutoMirrored.Filled.HelpOutline,
+                    iconBg = pal.accent,
+                    title = "Ayuda y comandos",
+                    subtitle = "Qué hace cada comando y cuáles tienen botón",
+                    onClick = { viewModel.openSettings(SettingsSection.Commands) },
+                    testTag = "settings_commands_help_row"
+                )
+                HorizontalDivider(
+                    color = pal.border.copy(alpha = 0.45f),
+                    modifier = Modifier.padding(start = 68.dp)
+                )
+                SettingsRowItem(
                     icon = Icons.Default.MonitorHeart,
                     iconBg = pal.accent2,
                     title = "Salud de la malla",
@@ -412,7 +427,7 @@ private fun SettingsRootPane(
                             color = pal.fg
                         )
                         Text(
-                            text = "Estado de radio Bluetooth y atajos del chat",
+                            text = "Estado de radio Bluetooth y permisos de la malla",
                             style = MaterialTheme.typography.bodySmall,
                             color = pal.dim
                         )
@@ -464,19 +479,6 @@ private fun SettingsRootPane(
                         },
                         onClick = onRequestBatteryAndBackground,
                         testTag = "settings_battery_background_row"
-                    )
-
-                    HorizontalDivider(
-                        color = pal.border.copy(alpha = 0.45f),
-                        modifier = Modifier.padding(start = 68.dp)
-                    )
-                    SettingsRowItem(
-                        icon = Icons.AutoMirrored.Filled.HelpOutline,
-                        iconBg = pal.dim,
-                        title = "Atajos de teclado",
-                        subtitle = "Comandos opcionales escribiendo / en el chat",
-                        onClick = { viewModel.openHelp() },
-                        testTag = "settings_help_row"
                     )
                 }
             }

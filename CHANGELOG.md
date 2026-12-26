@@ -2,6 +2,34 @@
 
 Todas las versiones notables de BlueBl (Android).
 
+## [0.2.5] — 2026-12-25
+
+### Añadido
+
+- **Bienvenida de apodo en el primer arranque.** Las instalaciones nuevas ven
+  una hoja de bienvenida con un apodo sugerido a partir del modelo del teléfono
+  más un sufijo corto al azar (por ejemplo `tecno-kj6-hy`), editable y con
+  botón de dado «Otro al azar». Quien ya usaba BlueBl no repite la bienvenida.
+  El apodo se guarda junto con el resto de ajustes y se puede cambiar luego con
+  `/nick`.
+- **Botón de atajos en el chat.** Una carita dentro del campo de texto abre la
+  hoja «Atajos del chat» con botones para `/me` (con su dialoguito para
+  escribir la acción), `/who`, `/fp`, `/salud`, `/nodo`, `/theme` y `/help`.
+- **Ajustes → «Ayuda y comandos».** Nueva sección raíz con la leyenda de cómo
+  funciona la malla y el catálogo completo de comandos agrupado en *Conversar*,
+  *Malla*, *Apariencia* y *Chat*, con chapitas «Botón» o «Solo texto».
+- **Catálogo único de comandos.** La ayuda, las sugerencias al escribir `/`, la
+  hoja de atajos y la sección de Ajustes salen de la misma fuente
+  (`CommandSpec`), así que no se desincronizan.
+
+### Cambiado
+
+- La hoja de ayuda ahora se llama **«Comandos del chat»** y muestra los
+  comandos agrupados por categoría.
+- «Atajos de teclado» salió de *Diagnóstico y atajos*: ahora vive como entrada
+  raíz «Ayuda y comandos» en Ajustes.
+- Versión 0.2.5 (`versionCode 7`).
+
 ## [0.2.4] — 2026-12-25
 
 ### Añadido

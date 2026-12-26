@@ -10,6 +10,7 @@ import com.l3ib0r.bluebl.crypto.Identity
 import java.io.File
 import java.io.FileOutputStream
 import kotlin.math.max
+import kotlin.random.Random
 
 data class AppConfig(
     val nick: String = defaultNick(),
@@ -23,12 +24,37 @@ data class AppConfig(
     val reduceMotion: Boolean = false,
     val sendOnEnter: Boolean = true,
     val verifiedPeers: List<String> = emptyList(),
-    val blockedPeers: List<String> = emptyList()
+    val blockedPeers: List<String> = emptyList(),
+    val onboarded: Boolean = false
 ) {
     companion object {
+        private const val NICK_SUFFIX_CHARS = "abcdefghjkmnpqrstuvwxyz23456789"
+
         fun defaultNick(): String {
             val model = Build.MODEL?.trim()?.replace(" ", "-")?.take(14)
             return if (!model.isNullOrBlank()) model.lowercase() else "bluebl"
+        }
+
+        /** Base del apodo a partir del modelo del teléfono, sin espacios ni símbolos raros. */
+        fun sanitizeNickBase(model: String?): String {
+            val cleaned = model.orEmpty().trim().lowercase()
+                .map { ch -> if (ch.isLetterOrDigit()) ch else '-' }
+                .joinToString("")
+                .trim('-')
+                .replace(Regex("-+"), "-")
+            return cleaned.take(12).trim('-').ifEmpty { "bluebl" }
+        }
+
+        /**
+         * Apodo sugerido en el primer arranque: modelo del teléfono + sufijo corto al azar.
+         * Muchos móviles comparten modelo, así que el sufijo ayuda a distinguirlos de entrada.
+         */
+        fun suggestNick(model: String? = Build.MODEL, random: Random = Random.Default): String {
+            val base = sanitizeNickBase(model)
+            val suffix = (1..2)
+                .map { NICK_SUFFIX_CHARS[random.nextInt(NICK_SUFFIX_CHARS.length)] }
+                .joinToString("")
+            return "$base-$suffix"
         }
     }
 }
@@ -44,8 +70,10 @@ class ConfigRepository(private val filesDir: File) {
     fun loadOrGenerateIdentity(): Identity = Identity.loadOrGenerate(identityFile)
 
     fun loadConfig(): AppConfig {
+        val hadConfigFile = configFile.exists()
+        var sawOnboardedFlag = false
         var cfg = AppConfig()
-        if (configFile.exists()) {
+        if (hadConfigFile) {
             val text = runCatching { configFile.readText() }.getOrNull()
             if (text != null) {
                 for (rawLine in text.lines()) {
@@ -74,9 +102,18 @@ class ConfigRepository(private val filesDir: File) {
                         "blocked_peers" -> cfg = cfg.copy(
                             blockedPeers = value.split(',').map { it.trim().lowercase() }.filter { it.isNotEmpty() }
                         )
+                        "onboarded" -> {
+                            sawOnboardedFlag = true
+                            cfg = cfg.copy(onboarded = value.equals("true", ignoreCase = true))
+                        }
                     }
                 }
             }
+        }
+        // Quien ya tenía BlueBl instalado no vuelve a ver la bienvenida de primer arranque.
+        // Solo una instalación nueva (sin archivo de configuración) entra con onboarded=false.
+        if (hadConfigFile && !sawOnboardedFlag) {
+            cfg = cfg.copy(onboarded = true)
         }
         // El tema por defecto pasa de WhatsApp Día a La Red una sola vez.
         // La marca evita revertir una elección manual posterior de WhatsApp Día.
@@ -111,6 +148,7 @@ class ConfigRepository(private val filesDir: File) {
                 appendLine("send_on_enter=${config.sendOnEnter}")
                 appendLine("verified_peers=${config.verifiedPeers.joinToString(",")}")
                 appendLine("blocked_peers=${config.blockedPeers.joinToString(",")}")
+                appendLine("onboarded=${config.onboarded}")
             }
             configFile.writeText(body)
         }

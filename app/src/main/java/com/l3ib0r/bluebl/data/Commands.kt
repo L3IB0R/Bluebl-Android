@@ -18,7 +18,149 @@ sealed interface Command {
     data class Unknown(val name: String) : Command
 }
 
+enum class CommandCategory(val title: String) {
+    Conversar("Conversar"),
+    Malla("Malla"),
+    Apariencia("Apariencia"),
+    Chat("Chat")
+}
+
+/**
+ * Ficha de un comando del chat. De este catálogo único salen el parser de ayuda,
+ * las sugerencias al escribir `/`, la hoja de atajos con botón y la sección
+ * «Ayuda y comandos» de Ajustes, para que nunca se desincronicen.
+ */
+data class CommandSpec(
+    val command: String,
+    val usage: String,
+    val title: String,
+    val description: String,
+    val category: CommandCategory,
+    val hasButton: Boolean = false,
+    val slashSuggestion: String? = null
+)
+
 object Commands {
+    val catalog: List<CommandSpec> = listOf(
+        CommandSpec(
+            command = "/me",
+            usage = "/me ACCIÓN",
+            title = "Acción",
+            description = "Enviar una acción en tercera persona",
+            category = CommandCategory.Conversar,
+            hasButton = true,
+            slashSuggestion = "/me "
+        ),
+        CommandSpec(
+            command = "/who",
+            usage = "/who · /peers",
+            title = "Personas",
+            description = "Ver los dispositivos cercanos disponibles",
+            category = CommandCategory.Conversar,
+            hasButton = true,
+            slashSuggestion = "/who"
+        ),
+        CommandSpec(
+            command = "/fp",
+            usage = "/fp [apodo]",
+            title = "Huella",
+            description = "Ver tu huella digital o la de alguien cercano",
+            category = CommandCategory.Conversar,
+            hasButton = true,
+            slashSuggestion = "/fp"
+        ),
+        CommandSpec(
+            command = "/help",
+            usage = "/help",
+            title = "Ayuda",
+            description = "Mostrar esta lista de comandos",
+            category = CommandCategory.Conversar,
+            hasButton = true,
+            slashSuggestion = "/help"
+        ),
+        CommandSpec(
+            command = "/nick",
+            usage = "/nick NOMBRE",
+            title = "Nombre",
+            description = "Cambiar tu nombre visible en el chat",
+            category = CommandCategory.Conversar,
+            slashSuggestion = "/nick "
+        ),
+        CommandSpec(
+            command = "/accept",
+            usage = "/accept APODO",
+            title = "Verificar",
+            description = "Marcar como verificado (★) tras comparar la huella",
+            category = CommandCategory.Conversar,
+            slashSuggestion = "/accept "
+        ),
+        CommandSpec(
+            command = "/salud",
+            usage = "/salud",
+            title = "Salud",
+            description = "Ver salud de la malla: enlaces, paquetes y reconexiones",
+            category = CommandCategory.Malla,
+            hasButton = true,
+            slashSuggestion = "/salud"
+        ),
+        CommandSpec(
+            command = "/nodo",
+            usage = "/nodo",
+            title = "Nodo",
+            description = "Modo repetidor: reenvía mensajes públicos en segundo plano",
+            category = CommandCategory.Malla,
+            hasButton = true,
+            slashSuggestion = "/nodo"
+        ),
+        CommandSpec(
+            command = "/deps",
+            usage = "/deps",
+            title = "Radio",
+            description = "Comprobar el estado de la radio Bluetooth",
+            category = CommandCategory.Malla
+        ),
+        CommandSpec(
+            command = "/theme",
+            usage = "/theme [ID]",
+            title = "Temas",
+            description = "Abrir el selector de temas o aplicar uno",
+            category = CommandCategory.Apariencia,
+            hasButton = true,
+            slashSuggestion = "/theme"
+        ),
+        CommandSpec(
+            command = "/density",
+            usage = "/density N",
+            title = "Espaciado",
+            description = "Compacto · cómodo · amplio",
+            category = CommandCategory.Apariencia
+        ),
+        CommandSpec(
+            command = "/clear",
+            usage = "/clear",
+            title = "Limpiar",
+            description = "Borrar los mensajes de la pantalla y el historial",
+            category = CommandCategory.Chat,
+            slashSuggestion = "/clear"
+        ),
+        CommandSpec(
+            command = "/quit",
+            usage = "/quit",
+            title = "Salir",
+            description = "Salir de BlueBl (en Android también sirve el botón atrás)",
+            category = CommandCategory.Chat
+        )
+    )
+
+    /** Sugerencias que aparecen sobre la barra al escribir `/`. */
+    val slashSuggestions: List<String> = catalog.mapNotNull { it.slashSuggestion }
+
+    fun specsFor(category: CommandCategory): List<CommandSpec> =
+        catalog.filter { it.category == category }
+
+    fun specFor(command: String): CommandSpec? =
+        catalog.firstOrNull { it.command.equals(command, ignoreCase = true) }
+
     fun parse(input: String): Command? {
         if (!input.startsWith('/')) return null
         val rest = input.substring(1)
@@ -46,18 +188,7 @@ object Commands {
         }
     }
 
-    fun helpEntries(): List<Pair<String, String>> = listOf(
-        "/nick NOMBRE" to "Cambiar tu nombre visible en el chat",
-        "/me ACCIÓN" to "Enviar acción en tercera persona",
-        "/who · /peers" to "Ver dispositivos cercanos disponibles",
-        "/fp [apodo]" to "Ver tu huella digital o la de un dispositivo cercano",
-        "/accept APODO" to "Marcar como verificado (★) tras comparar la huella",
-        "/salud" to "Ver salud de la malla: enlaces, paquetes y reconexiones",
-        "/nodo" to "Estado del modo repetidor en segundo plano",
-        "/theme [ID]" to "Abrir selector de temas o aplicar uno",
-        "/density N" to "Espaciado: compacto · cómodo · amplio",
-        "/clear" to "Limpiar los mensajes de la pantalla y el historial",
-        "/deps" to "Comprobar estado de la radio Bluetooth",
-        "/help" to "Mostrar esta lista de atajos"
-    )
+    /** Lista plana uso → descripción (se deriva del catálogo). */
+    fun helpEntries(): List<Pair<String, String>> =
+        catalog.map { it.usage to it.description }
 }

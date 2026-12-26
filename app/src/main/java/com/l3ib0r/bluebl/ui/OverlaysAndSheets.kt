@@ -3,12 +3,16 @@ package com.l3ib0r.bluebl.ui
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -16,6 +20,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Bluetooth
@@ -26,6 +31,13 @@ import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.rounded.Casino
+import androidx.compose.material.icons.rounded.Fingerprint
+import androidx.compose.material.icons.rounded.MonitorHeart
+import androidx.compose.material.icons.rounded.Mood
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.People
+import androidx.compose.material.icons.rounded.Sensors
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -33,9 +45,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -47,10 +61,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.l3ib0r.bluebl.R
+import com.l3ib0r.bluebl.data.AppConfig
 import com.l3ib0r.bluebl.data.Commands
 import com.l3ib0r.bluebl.ui.theme.LocalBlueBlPalette
 import kotlinx.coroutines.delay
@@ -69,6 +88,10 @@ fun BlueBlOverlayHost(
     val pal = LocalBlueBlPalette.current
 
     when (overlay) {
+        ActiveOverlay.WelcomeNick -> {
+            WelcomeNickSheet(onConfirm = { viewModel.completeOnboarding(it) })
+        }
+
         is ActiveOverlay.Settings -> {
             SettingsFullScreen(
                 state = state,
@@ -93,40 +116,20 @@ fun BlueBlOverlayHost(
                         .verticalScroll(rememberScrollState())
                 ) {
                     Text(
-                        text = "Atajos de teclado en el chat",
+                        text = "Comandos del chat",
                         style = MaterialTheme.typography.titleLarge,
                         color = pal.fg
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = "Opcional: puedes escribir estos atajos directamente en la barra de mensajes.",
+                        text = "Escríbelos en la barra después de / o toca la carita para abrir los atajos con botón.",
                         style = MaterialTheme.typography.bodySmall,
                         color = pal.dim
                     )
                     Spacer(Modifier.height(14.dp))
-                    Commands.helpEntries().forEach { (cmd, desc) ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 8.dp),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Text(
-                                text = cmd,
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = pal.accent,
-                                modifier = Modifier.width(142.dp)
-                            )
-                            Text(
-                                text = desc,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = pal.fg,
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-                        HorizontalDivider(color = pal.border.copy(alpha = 0.4f))
-                    }
+                    CommandHelpGroups()
+                    Spacer(Modifier.height(14.dp))
+                    MeshLegendCard()
                 }
             }
         }
@@ -795,6 +798,262 @@ private fun MessageActionsSheet(
                     )
                 }
             }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun WelcomeNickSheet(onConfirm: (String) -> Unit) {
+    val pal = LocalBlueBlPalette.current
+    val deviceModel = remember {
+        android.os.Build.MODEL?.trim().orEmpty().ifEmpty { "Android" }
+    }
+    var nick by remember { mutableStateOf(AppConfig.suggestNick()) }
+    val clean = nick.trim()
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+
+    ModalBottomSheet(
+        onDismissRequest = { onConfirm(nick) },
+        sheetState = sheetState,
+        containerColor = pal.bg,
+        contentColor = pal.fg
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 22.dp)
+                .padding(bottom = 28.dp)
+                .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.ic_bluebl_logo),
+                contentDescription = null,
+                modifier = Modifier.size(52.dp)
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = "Bienvenida a BlueBl",
+                style = MaterialTheme.typography.titleLarge,
+                color = pal.fg,
+                textAlign = TextAlign.Center
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = "De fábrica tu teléfono sería «$deviceModel», y hay muchos iguales. Elige un apodo para que te distingan en la malla:",
+                style = MaterialTheme.typography.bodyMedium,
+                color = pal.dim,
+                textAlign = TextAlign.Center
+            )
+            Spacer(Modifier.height(10.dp))
+            OutlinedTextField(
+                value = nick,
+                onValueChange = { nick = it.replace("\n", " ").take(32) },
+                singleLine = true,
+                label = { Text("Tu nombre en la malla") },
+                shape = RoundedCornerShape(14.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = pal.accent,
+                    unfocusedBorderColor = pal.border,
+                    focusedTextColor = pal.fg,
+                    unfocusedTextColor = pal.fg,
+                    focusedLabelColor = pal.accent,
+                    unfocusedLabelColor = pal.dim
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("welcome_nick_input")
+            )
+            Spacer(Modifier.height(8.dp))
+            OutlinedButton(
+                onClick = { nick = AppConfig.suggestNick() },
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.dp, pal.accent.copy(alpha = 0.6f)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("welcome_nick_dice")
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Casino,
+                    contentDescription = null,
+                    tint = pal.accent,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(Modifier.width(8.dp))
+                Text("Otro al azar", color = pal.accent)
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = "Puedes cambiarlo cuando quieras con /nick.",
+                style = MaterialTheme.typography.bodySmall,
+                color = pal.dim,
+                textAlign = TextAlign.Center
+            )
+            Spacer(Modifier.height(12.dp))
+            GradientButton(
+                onClick = { onConfirm(nick) },
+                enabled = clean.isNotEmpty(),
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("welcome_start_button")
+            ) {
+                Text("Empezar en la malla", fontWeight = FontWeight.SemiBold)
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+fun QuickCommandsSheet(
+    onDismiss: () -> Unit,
+    onAction: (QuickAction) -> Unit,
+    onSendAction: (String) -> Unit
+) {
+    val pal = LocalBlueBlPalette.current
+    var showActionEditor by remember { mutableStateOf(false) }
+    var actionText by remember { mutableStateOf("") }
+    val scrollState = rememberScrollState()
+    val quickSpecs = remember {
+        Commands.catalog.filter { it.hasButton && quickActionForCommand(it.command) != null }
+    }
+
+    LaunchedEffect(showActionEditor) {
+        if (showActionEditor) {
+            delay(150)
+            scrollState.animateScrollTo(scrollState.maxValue)
+        }
+    }
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        containerColor = pal.bg,
+        contentColor = pal.fg
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 28.dp)
+                .imePadding()
+                .verticalScroll(scrollState)
+        ) {
+            Text(
+                text = "Atajos del chat",
+                style = MaterialTheme.typography.titleLarge,
+                color = pal.fg
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = "Toca uno para usarlo sin escribir el comando.",
+                style = MaterialTheme.typography.bodySmall,
+                color = pal.dim
+            )
+            Spacer(Modifier.height(14.dp))
+
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                quickSpecs.forEach { spec ->
+                    val action = quickActionForCommand(spec.command) ?: return@forEach
+                    val icon: ImageVector = when (action) {
+                        QuickAction.Me -> Icons.Rounded.Mood
+                        QuickAction.Who -> Icons.Rounded.People
+                        QuickAction.Fingerprint -> Icons.Rounded.Fingerprint
+                        QuickAction.Health -> Icons.Rounded.MonitorHeart
+                        QuickAction.Node -> Icons.Rounded.Sensors
+                        QuickAction.Themes -> Icons.Rounded.Palette
+                        QuickAction.Help -> Icons.AutoMirrored.Filled.HelpOutline
+                    }
+                    val selected = action == QuickAction.Me && showActionEditor
+                    Surface(
+                        onClick = {
+                            if (action == QuickAction.Me) {
+                                showActionEditor = !showActionEditor
+                            } else {
+                                onDismiss()
+                                onAction(action)
+                            }
+                        },
+                        shape = RoundedCornerShape(16.dp),
+                        color = if (selected) pal.accent.copy(alpha = 0.20f) else pal.glassSurface,
+                        border = BorderStroke(
+                            1.dp,
+                            if (selected) pal.accent else pal.accent.copy(alpha = 0.40f)
+                        ),
+                        modifier = Modifier.testTag("quick_command_${spec.command.trimStart('/')}")
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(7.dp)
+                        ) {
+                            Icon(
+                                imageVector = icon,
+                                contentDescription = null,
+                                tint = pal.accent,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Text(
+                                text = spec.title,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                color = pal.fg
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (showActionEditor) {
+                Spacer(Modifier.height(12.dp))
+                OutlinedTextField(
+                    value = actionText,
+                    onValueChange = { actionText = it.replace("\n", " ").take(120) },
+                    singleLine = true,
+                    label = { Text("¿Qué estás haciendo?") },
+                    placeholder = { Text("ej. sonríe a la cámara") },
+                    shape = RoundedCornerShape(14.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = pal.accent,
+                        unfocusedBorderColor = pal.border,
+                        focusedTextColor = pal.fg,
+                        unfocusedTextColor = pal.fg,
+                        focusedLabelColor = pal.accent,
+                        unfocusedLabelColor = pal.dim
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("quick_me_input")
+                )
+                Spacer(Modifier.height(8.dp))
+                GradientButton(
+                    onClick = {
+                        val clean = actionText.trim()
+                        if (clean.isNotEmpty()) {
+                            onDismiss()
+                            onSendAction(clean)
+                        }
+                    },
+                    enabled = actionText.isNotBlank(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("quick_me_send")
+                ) {
+                    Text("Enviar acción", fontWeight = FontWeight.SemiBold)
+                }
+            }
+
+            Spacer(Modifier.height(14.dp))
+            Text(
+                text = "Los demás comandos están en Ajustes › Ayuda y comandos.",
+                style = MaterialTheme.typography.bodySmall,
+                color = pal.dim
+            )
         }
     }
 }

@@ -889,3 +889,36 @@ fun AccessibilitySettingsPane(
         Spacer(Modifier.height(12.dp))
     }
 }
+
+@Composable
+fun CommandsHelpPane(
+    modifier: Modifier = Modifier
+) {
+    val pal = LocalBlueBlPalette.current
+    Column(
+        modifier = modifier
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        MeshLegendCard()
+
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                text = "Comandos del chat",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = pal.fg
+            )
+            Text(
+                text = "Los marcados con «Botón» también están en la hoja de atajos (la carita de la barra de mensajes). Los marcados como «Solo texto» se escriben con / en la barra.",
+                style = MaterialTheme.typography.bodySmall,
+                color = pal.dim
+            )
+        }
+
+        CommandHelpGroups()
+
+        Spacer(Modifier.height(12.dp))
+    }
+}

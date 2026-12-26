@@ -51,10 +51,23 @@ enum class SettingsSection(val title: String) {
     Root("Ajustes"),
     Themes("Apariencia y temas"),
     Wallpapers("Fondo del chat"),
-    Accessibility("Accesibilidad y lectura")
+    Accessibility("Accesibilidad y lectura"),
+    Commands("Ayuda y comandos")
+}
+
+/** Botones de la hoja «Atajos del chat» (la carita de la barra de mensajes). */
+enum class QuickAction {
+    Me,
+    Who,
+    Fingerprint,
+    Health,
+    Node,
+    Themes,
+    Help
 }
 
 sealed interface ActiveOverlay {
+    data object WelcomeNick : ActiveOverlay
     data object Help : ActiveOverlay
     data class Settings(val section: SettingsSection = SettingsSection.Root) : ActiveOverlay
     data object RadioDeps : ActiveOverlay
@@ -195,6 +208,7 @@ class BlueBlViewModel(application: Application) : AndroidViewModel(application) 
             verifiedPeers = config.verifiedPeers,
             blockedPeers = config.blockedPeers,
             sendOnEnter = config.sendOnEnter,
+            overlay = if (!config.onboarded) ActiveOverlay.WelcomeNick else null
         )
     }
 
@@ -304,7 +318,24 @@ class BlueBlViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun dismissOverlay() {
+        if (_uiState.value.overlay == ActiveOverlay.WelcomeNick) {
+            completeOnboarding(_uiState.value.nickname)
+            return
+        }
         _uiState.update { it.copy(overlay = null) }
+    }
+
+    /** Cierra la bienvenida de primer arranque guardando el apodo elegido. */
+    fun completeOnboarding(rawNick: String) {
+        val current = _uiState.value.nickname
+        val clean = rawNick.trim().take(32)
+        val chosen = clean.ifEmpty { current }
+        config = config.copy(nick = chosen, onboarded = true)
+        repo.saveConfig(config)
+        if (chosen != current) {
+            meshEngine.setNickname(chosen)
+        }
+        _uiState.update { it.copy(nickname = chosen, overlay = null) }
     }
 
     fun openSettings(section: SettingsSection = SettingsSection.Root) {
@@ -528,20 +559,7 @@ class BlueBlViewModel(application: Application) : AndroidViewModel(application) 
                 }
             }
             is Command.Me -> {
-                if (cmd.action.isEmpty()) {
-                    pushError("Escribe una acción después de /me")
-                } else {
-                    pushLine(
-                        ChatLine(
-                            time = nowHm(),
-                            kind = LineKind.Action,
-                            sender = _uiState.value.nickname,
-                            text = cmd.action,
-                            senderId = identity.peerIdHex()
-                        )
-                    )
-                    meshEngine.sendBroadcastText("* ${_uiState.value.nickname} ${cmd.action}")
-                }
+                performAction(cmd.action)
             }
             Command.Who, Command.Peers -> {
                 val peers = _uiState.value.peers
@@ -608,6 +626,38 @@ class BlueBlViewModel(application: Application) : AndroidViewModel(application) 
     fun openHealth() {
         refreshRadioDiagnostics()
         _uiState.update { it.copy(overlay = ActiveOverlay.Health) }
+    }
+
+    /** Envía una acción en tercera persona (`/me`), también desde el botón de atajos. */
+    fun performAction(action: String) {
+        val clean = action.trim()
+        if (clean.isEmpty()) {
+            pushError("Escribe una acción después de /me")
+            return
+        }
+        pushLine(
+            ChatLine(
+                time = nowHm(),
+                kind = LineKind.Action,
+                sender = _uiState.value.nickname,
+                text = clean,
+                senderId = identity.peerIdHex()
+            )
+        )
+        meshEngine.sendBroadcastText("* ${_uiState.value.nickname} $clean")
+    }
+
+    /** Ejecuta un botón de la hoja de atajos. `/me` se escribe en la propia hoja. */
+    fun runQuickAction(action: QuickAction) {
+        when (action) {
+            QuickAction.Me -> Unit
+            QuickAction.Who -> runCommand(Command.Who)
+            QuickAction.Fingerprint -> runCommand(Command.Fp(""))
+            QuickAction.Health -> runCommand(Command.Health)
+            QuickAction.Node -> runCommand(Command.Node)
+            QuickAction.Themes -> runCommand(Command.Theme(null))
+            QuickAction.Help -> runCommand(Command.Help)
+        }
     }
 
     private fun showFingerprint(nameArg: String) {
