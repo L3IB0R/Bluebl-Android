@@ -2,6 +2,8 @@
 
 **Habla sin internet.** BlueBl es una aplicación nativa de Android (Kotlin + Jetpack Compose) para conversar por Bluetooth Low Energy (BLE) en malla con las personas que tienes cerca: sin WiFi, sin datos móviles y sin servidores.
 
+Página web: **https://bluebl-app.surge.sh** · Política de privacidad: [docs/privacy.html](docs/privacy.html) (y en la web: <https://bluebl-app.surge.sh/privacy.html>).
+
 ## Características
 
 - **Cero internet.** Transporte BLE dual (servidor GATT + anunciante periférico y escáner/cliente central) con los mismos UUIDs de servicio y característica que el protocolo BlueBl/bitchat.

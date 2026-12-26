@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BlueBl — chat por Bluetooth sin internet</title>
+<meta name="description" content="BlueBl: chat en malla por Bluetooth LE para Android y terminal. Sin internet, sin cuentas, sin servidores. Privados cifrados de extremo a extremo, menciones @apodo y 50 temas.">
+<meta name="theme-color" content="#120b0c">
+<meta property="og:title" content="BlueBl — habla sin internet">
+<meta property="og:description" content="Chat en malla por Bluetooth LE para Android y terminal. Sin WiFi, sin datos, sin servidores. v0.4.0 con privados cifrados solo a alcance directo.">
+<meta property="og:image" content="assets/feature-graphic.webp">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="#inicio">
+    <img src="assets/icon.png" alt="" width="34" height="34">
+    <span>Blue<b>Bl</b></span>
+  </a>
+  <nav class="nav">
+    <a href="#privados">Privados</a>
+    <a href="#capturas">Capturas</a>
+    <a href="#poderes">Poderes</a>
+    <a href="#descargar">Descargar</a>
+    <a href="#comandos">Comandos</a>
+    <a class="nav-gh" href="https://github.com/L3IB0R/Bluebl-Android" target="_blank" rel="noopener">GitHub ↗</a>
+  </nav>
+</header>
+
+<main>
+
+<section id="inicio" class="hero">
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="hero-icon">
+    <div class="ring"></div>
+    <img src="assets/icon.png" alt="Icono de BlueBl" width="150" height="150">
+  </div>
+  <p class="kicker">ble · malla · sin internet</p>
+  <h1 class="hero-title">BlueBl</h1>
+  <p class="hero-tag">Habla sin internet. Sólo Bluetooth y quien esté cerca.</p>
+  <p class="hero-desc">
+    Chat en malla por Bluetooth LE para <em>Android</em> y <em>terminal</em>.
+    Sin WiFi, sin datos móviles, sin cuentas y sin servidores: si hay alguien
+    a unos metros, ya podéis hablar. Y si hay más gente en medio, los mensajes
+    saltan solos de un equipo a otro hasta llegar. Ahora con
+    <em>privados cifrados</em> que sólo viajan a alcance directo.
+  </p>
+  <div class="badges">
+    <span class="pill coral">Android v0.4.0</span>
+    <span class="pill amber">Terminal v0.3.0</span>
+    <span class="pill">100% offline</span>
+    <span class="pill">Sin cuentas</span>
+    <span class="pill">MIT</span>
+  </div>
+  <div class="hero-actions">
+    <a class="btn primary" href="#descargar">Descargar</a>
+    <a class="btn ghost" href="https://github.com/L3IB0R/Bluebl-Android/releases/tag/v0.4.0" target="_blank" rel="noopener">Ver release v0.4.0</a>
+    <a class="btn ghost" href="https://github.com/L3IB0R/bluebl" target="_blank" rel="noopener">Terminal en GitHub ↗</a>
+  </div>
+  <figure class="hero-banner">
+    <img src="assets/feature-graphic.webp" alt="BlueBl — chat por Bluetooth sin internet · 100% offline · malla local · código abierto MIT" width="1024" height="500" loading="lazy">
+  </figure>
+</section>
+
+<section id="privados" class="section">
+  <div class="section-head">
+    <div>
+      <p class="eyebrow">nuevo en 0.4.0</p>
+      <h2>Privados cifrados, sólo a alcance directo</h2>
+    </div>
+    <p class="section-note">Un hilo privado por persona, cifrado de extremo a extremo y sin pasar por ningún repetidor. Si no está cerca, no se envía: y te lo dice.</p>
+  </div>
+
+  <div class="dm-layout">
+    <div class="dm-copy">
+      <div class="feature-row">
+        <span class="ic">🔐</span>
+        <div>
+          <h3>Cifrado de verdad</h3>
+          <p>X25519 con las claves de identidad del par + HKDF-SHA256 y ChaCha20-Poly1305, con sobre versionado, nonce aleatorio y AAD que ata emisor, destinatario y timestamp.</p>
+        </div>
+      </div>
+      <div class="feature-row">
+        <span class="ic">✍️</span>
+        <div>
+          <h3>Firmado y dirigido</h3>
+          <p>Cada paquete va firmado con Ed25519 y dirigido al peer ID del destinatario con TTL 1. El receptor comprueba identidad y firma, y si algo no cuadra lo ignora en silencio.</p>
+        </div>
+      </div>
+      <div class="feature-row">
+        <span class="ic">📍</span>
+        <div>
+          <h3>Sólo enlace directo</h3>
+          <p>Sin difusión, sin relevo y sin cola offline: el privado sale únicamente por el enlace Bluetooth directo con esa persona. La cabecera te dice si el enlace está activo.</p>
+        </div>
+      </div>
+      <div class="feature-row">
+        <span class="ic">💬</span>
+        <div>
+          <h3>Hilos por persona</h3>
+          <p>Abre el privado desde «Personas cerca» o con <code>/dm APODO</code>; vuelve con la flecha, <code>/general</code> o <code>Esc</code>. Historial, borrado, bloqueo y notificaciones van por hilo.</p>
+        </div>
+      </div>
+      <div class="chips">
+        <span class="pill">X25519</span>
+        <span class="pill">HKDF-SHA256</span>
+        <span class="pill">ChaCha20-Poly1305</span>
+        <span class="pill">Ed25519</span>
+        <span class="pill">TTL 1</span>
+      </div>
+    </div>
+
+    <div class="phone" aria-hidden="true">
+      <div class="phone-notch"></div>
+      <div class="pm-head">
+        <span class="pm-back">←</span>
+        <div class="pm-title">
+          <b>Privado con Kaomi</b>
+          <small>🔒 Cifrado · solo alcance directo · enlace activo</small>
+        </div>
+      </div>
+      <div class="pm-body">
+        <div class="pm-empty">Conversación privada cifrada · sólo tú y Kaomi</div>
+        <div class="bubble peer">¿me lees sin internet?<span>02:42</span></div>
+        <div class="bubble own">sí, y esto va cifrado 🔒<span>02:43 ✓✓</span></div>
+        <div class="bubble peer">¿y si se va el enlace?<span>02:43</span></div>
+        <div class="bubble own">pues no sale: sólo alcance directo<span>02:44 ✓✓</span></div>
+        <div class="bubble peer">me encanta esta malla<span>02:44</span></div>
+      </div>
+      <div class="pm-input">
+        <span>Mensaje privado…</span>
+        <b>➤</b>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="capturas" class="section">
+  <div class="section-head">
+    <div>
+      <p class="eyebrow">galería</p>
+      <h2>Así se ve BlueBl</h2>
+    </div>
+    <p class="section-note">Capturas reales de la app Android con su tema por defecto <b>La Red</b>, coral sobre oscuro. Sin retoques de tienda: lo que ves es lo que hay.</p>
+  </div>
+
+  <div class="shots">
+    <figure class="tile">
+      <img src="assets/01-chat.webp" alt="Chat público #general de BlueBl en Android" width="720" height="1640" loading="lazy">
+      <figcaption><span class="tag">Chat</span> #general sin internet</figcaption>
+    </figure>
+    <figure class="tile">
+      <img src="assets/02-personas-cerca.webp" alt="Pantalla Personas cerca de BlueBl" width="720" height="1640" loading="lazy">
+      <figcaption><span class="tag">Malla</span> Personas cerca</figcaption>
+    </figure>
+    <figure class="tile">
+      <img src="assets/03-salud-malla.webp" alt="Salud de la malla: enlaces, paquetes y reconexiones" width="720" height="1640" loading="lazy">
+      <figcaption><span class="tag">Radio</span> Salud de la malla</figcaption>
+    </figure>
+    <figure class="tile">
+      <img src="assets/04-ajustes.webp" alt="Ajustes y privacidad de BlueBl" width="720" height="1640" loading="lazy">
+      <figcaption><span class="tag">Ajustes</span> Tu control, tu privacidad</figcaption>
+    </figure>
+    <figure class="tile">
+      <img src="assets/05-buscar.webp" alt="Buscar mensajes dentro del chat" width="720" height="1640" loading="lazy">
+      <figcaption><span class="tag">Chat</span> Buscar en tu chat</figcaption>
+    </figure>
+    <figure class="tile">
+      <img src="assets/06-bloquear-contacto.webp" alt="Menú para citar, copiar o bloquear a un contacto" width="720" height="1640" loading="lazy">
+      <figcaption><span class="tag">Control</span> Bloquea y silencia</figcaption>
+    </figure>
+  </div>
+
+  <div class="presentacion">
+    <div class="section-head small">
+      <div>
+        <p class="eyebrow">presentación</p>
+        <h2>La marca, en cuatro postales</h2>
+      </div>
+      <p class="section-note">Personalización, privacidad y temas: la misma app, contada en imágenes.</p>
+    </div>
+    <div class="postales">
+      <figure class="tile poster">
+        <img src="assets/presentacion-01-presentacion.webp" alt="BlueBl: chat por Bluetooth sin datos" width="540" height="960" loading="lazy">
+        <figcaption><span class="tag">01</span> Chat sin datos</figcaption>
+      </figure>
+      <figure class="tile poster">
+        <img src="assets/presentacion-02-personalizacion.webp" alt="BlueBl: personalización de fondos y temas" width="540" height="960" loading="lazy">
+        <figcaption><span class="tag">02</span> Personalización</figcaption>
+      </figure>
+      <figure class="tile poster">
+        <img src="assets/presentacion-03-privacidad.webp" alt="BlueBl: privacidad por diseño" width="540" height="960" loading="lazy">
+        <figcaption><span class="tag">03</span> Privacidad</figcaption>
+      </figure>
+      <figure class="tile poster">
+        <img src="assets/presentacion-04-temas.webp" alt="BlueBl: temas y colores" width="540" height="960" loading="lazy">
+        <figcaption><span class="tag">04</span> Temas</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="poderes" class="section">
+  <div class="section-head">
+    <div>
+      <p class="eyebrow">lo que hace</p>
+      <h2>Poderes de bolsillo (y de terminal)</h2>
+    </div>
+    <p class="section-note">Todo lo necesario para conversar cuando no hay red —y para que la conversación sea tuya.</p>
+  </div>
+  <div class="cards">
+    <article class="card">
+      <span class="ic">📡</span>
+      <h3>Cero internet</h3>
+      <p>La app no pide permiso de <code>INTERNET</code> ni de cámara. Todo pasa por radio Bluetooth LE: sin servidores, sin nube y sin rastreadores.</p>
+    </article>
+    <article class="card">
+      <span class="ic">🔗</span>
+      <h3>Malla real</h3>
+      <p>TTL + deduplicación: cada nodo reenvía los paquetes públicos que no son suyos mientras quede recorrido, para hablar a través de quien esté en medio.</p>
+    </article>
+    <article class="card">
+      <span class="ic">🔐</span>
+      <h3>Privados E2EE</h3>
+      <p>Hilos privados cifrados de extremo a extremo y firmados, sólo por enlace directo. Sin relevo, sin difusión y sin guardarse si no está cerca.</p>
+    </article>
+    <article class="card">
+      <span class="ic">@</span>
+      <h3>Menciones @apodo</h3>
+      <p>Escribe <code>@apodo</code> y la burbuja del destinatario se resalta con la chapita «te mencionó»; la notificación de fondo también lo avisa.</p>
+    </article>
+    <article class="card">
+      <span class="ic">🪪</span>
+      <h3>Identidad y firmas</h3>
+      <p>Claves locales Ed25519 + X25519 por dispositivo y peer ID de 16 hex. Compara huellas 4×4 con <code>/fp</code> y marca contactos verificados con <code>/accept</code>.</p>
+    </article>
+    <article class="card">
+      <span class="ic">🎲</span>
+      <h3>Bienvenida de apodo</h3>
+      <p>En el primer arranque BlueBl propone un apodo a partir del modelo del teléfono, editable y con dado para pedir otro. Sin formularios eternos.</p>
+    </article>
+    <article class="card">
+      <span class="ic">🎨</span>
+      <h3>50 temas y 3 densidades</h3>
+      <p>Tema coral <b>La Red</b> por defecto, más terminales clásicos, videojuegos y cine. Compacto, cómodo o grande, todo persistente.</p>
+    </article>
+    <article class="card">
+      <span class="ic">🔔</span>
+      <h3>Notificaciones con respuesta</h3>
+      <p>Cuando la app está en segundo plano te avisa y puedes contestar desde la notificación, en el hilo correcto (incluido el privado).</p>
+    </article>
+    <article class="card">
+      <span class="ic">🧭</span>
+      <h3>Atajos y comandos</h3>
+      <p>La carita de la barra abre «Atajos del chat»; Ajustes → «Ayuda y comandos» tiene el catálogo agrupado con chapitas. El mismo espíritu IRC de siempre.</p>
+    </article>
+    <article class="card">
+      <span class="ic">🔎</span>
+      <h3>Buscar, citar y bloquear</h3>
+      <p>Filtro con resaltado, mantén pulsada una burbuja para citar o copiar, y bloquea o silencia contactos cuando lo necesites.</p>
+    </article>
+    <article class="card">
+      <span class="ic">🩺</span>
+      <h3>Salud de la malla</h3>
+      <p>Enlaces GATT, paquetes enviados/recibidos/reenviados, TTL máximo, reconexiones y último evento BLE, con reintento manual de la radio.</p>
+    </article>
+    <article class="card">
+      <span class="ic">🖥️</span>
+      <h3>Terminal BlueBl</h3>
+      <p>La app de terminal para Linux y Termux habla el mismo protocolo: 42 temas, QR de emparejamiento, modo nodo y los mismos privados cifrados.</p>
+    </article>
+  </div>
+</section>
+
+<section id="descargar" class="section">
+  <div class="section-head">
+    <div>
+      <p class="eyebrow">descargar</p>
+      <h2>Elige tu BlueBl</h2>
+    </div>
+    <p class="section-note">Android y terminal se entienden entre sí, incluidos los privados cifrados. Ambas son libres y gratuitas (MIT).</p>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl-card">
+      <div class="dl-top">
+        <h3>Android</h3>
+        <span class="pill coral">v0.4.0 · versionCode 9</span>
+      </div>
+      <p>APK firmado, Android 8.0 o superior (SDK 26+). Instala, abre y concede Bluetooth cercano + notificaciones. El APK no tiene permiso de internet ni de cámara.</p>
+      <div class="dl-actions">
+        <a class="btn primary" href="https://github.com/L3IB0R/Bluebl-Android/releases/download/v0.4.0/BlueBl-v0.4.0.apk" target="_blank" rel="noopener">Descargar APK v0.4.0</a>
+        <a class="btn ghost" href="https://github.com/L3IB0R/Bluebl-Android/releases/tag/v0.4.0" target="_blank" rel="noopener">Release y notas</a>
+      </div>
+      <p class="fine">SHA-256: <code class="hash">bc295cf6bee29bc9dddef7b2a43461e06604b0802d73b906209360c523b719b7</code></p>
+      <p class="fine">¿Quieres ayudar en Google Play? La ficha y la preparación están en <a href="https://github.com/L3IB0R/Bluebl-Android/blob/main/docs/play/PLAY-STORE.md" target="_blank" rel="noopener">docs/play</a>.</p>
+    </div>
+
+    <div class="dl-card">
+      <div class="dl-top">
+        <h3>Terminal</h3>
+        <span class="pill amber">v0.3.0</span>
+      </div>
+      <p>Linux con BlueZ 5.78+ o Termux en Android. El instalador deja todo a punto y el binario en <code>~/.local/bin/bluebl</code>.</p>
+      <pre class="cmd"><code>curl -fsSL https://raw.githubusercontent.com/L3IB0R/bluebl/master/install.sh | sh</code></pre>
+      <div class="dl-actions">
+        <button class="btn primary" type="button" data-copy="curl -fsSL https://raw.githubusercontent.com/L3IB0R/bluebl/master/install.sh | sh">Copiar instalador</button>
+        <a class="btn ghost" href="https://github.com/L3IB0R/bluebl" target="_blank" rel="noopener">Repo bluebl ↗</a>
+        <a class="btn ghost" href="https://bluebl.surge.sh" target="_blank" rel="noopener">Web de terminal</a>
+      </div>
+      <p class="fine">Prueba la radio con <code>bluebl --deps</code>. Los privados del terminal también son sólo a alcance directo.</p>
+    </div>
+
+    <div class="dl-card">
+      <div class="dl-top">
+        <h3>Código abierto</h3>
+        <span class="pill">MIT</span>
+      </div>
+      <p>BlueBl es una reimplementación independiente inspirada en la idea de <b>bitchat</b> (malla BLE sin internet), sin compartir código con ella. Auditables y libres:</p>
+      <div class="dl-actions">
+        <a class="btn ghost" href="https://github.com/L3IB0R/Bluebl-Android" target="_blank" rel="noopener">Bluebl-Android ↗</a>
+        <a class="btn ghost" href="https://github.com/L3IB0R/bluebl" target="_blank" rel="noopener">bluebl (terminal) ↗</a>
+      </div>
+      <p class="fine">Fixtures cruzados Kotlin↔Rust del sobre cifrado y del paquete dirigido firmado en los tests de ambos repos.</p>
+    </div>
+  </div>
+</section>
+
+<section id="empezar" class="section">
+  <div class="section-head">
+    <div>
+      <p class="eyebrow">empezar</p>
+      <h2>Hablar en tres pasos</h2>
+    </div>
+    <p class="section-note">No hace falta crear ninguna cuenta ni dar datos personales.</p>
+  </div>
+  <ol class="steps">
+    <li><b>Instala BlueBl en Android.</b> Descarga el APK, ábrelo y acepta la instalación. En el primer arranque te propone un apodo editable.</li>
+    <li><b>Da permisos de Bluetooth cercano y notificaciones.</b> El sistema los pide para descubrir dispositivos y mantener la malla activa en segundo plano. Nada de internet ni ubicación GPS.</li>
+    <li><b>Habla.</b> Escribe en <code>#general</code> y pulsa enviar. Toca a alguien en «Personas cerca» → <b>Privado</b>, o escribe <code>/dm APODO</code>, para abrir un hilo cifrado. Si la otra persona está cerca, el enlace directo aparece solo.</li>
+  </ol>
+  <div class="note">
+    <b>¿Terminal?</b> Instálalo con el comando de arriba, ejecuta <code>bluebl</code> y pulsa <kbd>F1</kbd> para la ayuda. Con <kbd>Ctrl</kbd>+<kbd>P</kbd> muestras el QR de emparejamiento y con <kbd>Ctrl</kbd>+<kbd>T</kbd> cambias de tema. Para privados: <code>/dm APODO</code>, o <kbd>Intro</kbd> sobre un par en el panel <b>Pares</b>.
+  </div>
+</section>
+
+<section id="comandos" class="section">
+  <div class="section-head">
+    <div>
+      <p class="eyebrow">atajos</p>
+      <h2>Comandos y atajos</h2>
+    </div>
+    <p class="section-note">El catálogo completo está dentro de la app (Ayuda y comandos, botón <code>?</code> en el chat). Aquí van los imprescindibles.</p>
+  </div>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Comando</th><th>Qué hace</th><th>Truco</th></tr></thead>
+      <tbody>
+        <tr><td><code>/dm APODO</code></td><td>Abrir privado cifrado con esa persona (solo alcance directo)</td><td><kbd>Intro</kbd> en Pares (terminal) o botón <b>Privado</b> (Android)</td></tr>
+        <tr><td><code>/general</code></td><td>Volver al chat público</td><td><kbd>Esc</kbd> con la entrada vacía (terminal) o flecha ← (Android)</td></tr>
+        <tr><td><code>/nick NOMBRE</code></td><td>Cambiar tu apodo visible en la malla</td><td>Bienvenida del primer arranque</td></tr>
+        <tr><td><code>/me ACCIÓN</code></td><td>Acción en tercera persona</td><td>Atajo de la carita en Android</td></tr>
+        <tr><td><code>/who</code> · <code>/peers</code></td><td>Quién está en la malla y sus enlaces</td><td><kbd>Ctrl</kbd>+<kbd>W</kbd> (terminal)</td></tr>
+        <tr><td><code>/fp NOMBRE</code></td><td>Huella digital 4×4 para verificar a alguien en persona</td><td><kbd>Ctrl</kbd>+<kbd>F</kbd> (terminal)</td></tr>
+        <tr><td><code>/accept NOMBRE</code></td><td>Marcar el contacto como verificado ★ tras comparar huellas</td><td>—</td></tr>
+        <tr><td><code>/theme</code> · <code>/density</code></td><td>Cambiar tema y tamaño de letra (50 temas, 3 densidades)</td><td><kbd>Ctrl</kbd>+<kbd>T</kbd> (terminal)</td></tr>
+        <tr><td><code>/clear</code></td><td>Borrar la conversación abierta (público o el privado activo)</td><td>Papelera del chat (Android)</td></tr>
+        <tr><td><code>/salud</code> · <code>/deps</code></td><td>Salud de la malla y estado de la radio</td><td>Reintento manual de radio</td></tr>
+        <tr><td><code>/nodo</code></td><td>Modo nodo (repetidor de chat público en difusión)</td><td><kbd>F6</kbd> o <code>bluebl --nodo</code> (terminal)</td></tr>
+        <tr><td><code>/help</code></td><td>Ayuda y catálogo de comandos</td><td><kbd>F1</kbd> (terminal)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="privacidad" class="section">
+  <div class="section-head">
+    <div>
+      <p class="eyebrow">sin letra pequeña</p>
+      <h2>Privacidad por diseño</h2>
+    </div>
+    <p class="section-note">Lo que no tiene permiso, no puede pasar. Así de simple.</p>
+  </div>
+  <div class="priv-grid">
+    <div class="priv"><b>Sin internet</b><span>La app no declara el permiso <code>INTERNET</code>: no hay servidores, analítica ni anuncios.</span></div>
+    <div class="priv"><b>Sin cámara</b><span>No pide <code>CAMERA</code> ni accede a ella. Las huellas se comparan en pantalla.</span></div>
+    <div class="priv"><b>Sin copia en la nube</b><span><code>allowBackup=false</code>: tus claves, apodo e historial viven sólo en tu almacenamiento privado.</span></div>
+    <div class="priv"><b>Sin GPS</b><span>En Android 11 o menor el sistema exige permiso de ubicación para escanear BLE; BlueBl declara <code>neverForLocation</code>.</span></div>
+    <div class="priv"><b>Sin cuentas</b><span>No hay registro, correo, teléfono ni perfil en la nube. Tu identidad son claves locales.</span></div>
+    <div class="priv"><b>Código a la vista</b><span>Android, terminal y protocolo son abiertos con licencia MIT.</span></div>
+  </div>
+  <p class="priv-link">Lee la <a href="privacy.html">política de privacidad completa</a> · también en <a href="https://l3ib0r.github.io/Bluebl-Android/privacy.html" target="_blank" rel="noopener">GitHub Pages</a>.</p>
+</section>
+
+<section class="section">
+  <div class="cta-box">
+    <div class="cta-glow" aria-hidden="true"></div>
+    <h2>La malla es la gente.</h2>
+    <p>No hay nube que almacene vuestras palabras ni servidor que se caiga. Sólo radio Bluetooth, claves en tu bolsillo y quien tenga algo que decir cerca de ti.</p>
+    <div class="hero-actions center">
+      <a class="btn primary" href="https://github.com/L3IB0R/Bluebl-Android/releases/download/v0.4.0/BlueBl-v0.4.0.apk" target="_blank" rel="noopener">Descargar BlueBl para Android</a>
+      <a class="btn ghost" href="https://bluebl.surge.sh" target="_blank" rel="noopener">Instalar la terminal</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <a class="brand small" href="#inicio">
+      <img src="assets/icon.png" alt="" width="26" height="26">
+      <span>Blue<b>Bl</b></span>
+    </a>
+    <p>Chat en malla por Bluetooth LE · Android y terminal · licencia MIT.</p>
+    <p>Sin internet · sin cuentas · sin servidores · sin nubes.</p>
+    <div class="foot-links">
+      <a href="https://github.com/L3IB0R/Bluebl-Android" target="_blank" rel="noopener">Bluebl-Android</a>
+      <a href="https://github.com/L3IB0R/bluebl" target="_blank" rel="noopener">bluebl terminal</a>
+      <a href="https://github.com/L3IB0R/Bluebl-Android/releases" target="_blank" rel="noopener">Releases</a>
+      <a href="privacy.html">Privacidad</a>
+    </div>
+  </div>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
