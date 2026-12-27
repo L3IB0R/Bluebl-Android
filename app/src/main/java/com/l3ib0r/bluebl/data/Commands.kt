@@ -29,8 +29,8 @@ enum class CommandCategory(val title: String) {
 
 /**
  * Ficha de un comando del chat. De este catálogo único salen el parser de ayuda,
- * las sugerencias al escribir `/`, la hoja de atajos con botón y la sección
- * «Ayuda y comandos» de Ajustes, para que nunca se desincronicen.
+ * las sugerencias al escribir `/` y la sección «Ayuda y comandos» de Ajustes,
+ * para que nunca se desincronicen.
  */
 data class CommandSpec(
     val command: String,
@@ -38,7 +38,6 @@ data class CommandSpec(
     val title: String,
     val description: String,
     val category: CommandCategory,
-    val hasButton: Boolean = false,
     val slashSuggestion: String? = null
 )
 
@@ -50,7 +49,6 @@ object Commands {
             title = "Acción",
             description = "Enviar una acción en tercera persona",
             category = CommandCategory.Conversar,
-            hasButton = true,
             slashSuggestion = "/me "
         ),
         CommandSpec(
@@ -59,7 +57,6 @@ object Commands {
             title = "Personas",
             description = "Ver los dispositivos cercanos disponibles",
             category = CommandCategory.Conversar,
-            hasButton = true,
             slashSuggestion = "/who"
         ),
         CommandSpec(
@@ -68,7 +65,6 @@ object Commands {
             title = "Huella",
             description = "Ver tu huella digital o la de alguien cercano",
             category = CommandCategory.Conversar,
-            hasButton = true,
             slashSuggestion = "/fp"
         ),
         CommandSpec(
@@ -77,7 +73,6 @@ object Commands {
             title = "Ayuda",
             description = "Mostrar esta lista de comandos",
             category = CommandCategory.Conversar,
-            hasButton = true,
             slashSuggestion = "/help"
         ),
         CommandSpec(
@@ -118,7 +113,6 @@ object Commands {
             title = "Salud",
             description = "Ver salud de la malla: enlaces, paquetes y reconexiones",
             category = CommandCategory.Malla,
-            hasButton = true,
             slashSuggestion = "/salud"
         ),
         CommandSpec(
@@ -127,7 +121,6 @@ object Commands {
             title = "Nodo",
             description = "Modo repetidor: reenvía mensajes públicos en segundo plano",
             category = CommandCategory.Malla,
-            hasButton = true,
             slashSuggestion = "/nodo"
         ),
         CommandSpec(
@@ -143,7 +136,6 @@ object Commands {
             title = "Temas",
             description = "Abrir el selector de temas o aplicar uno",
             category = CommandCategory.Apariencia,
-            hasButton = true,
             slashSuggestion = "/theme"
         ),
         CommandSpec(

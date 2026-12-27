@@ -57,17 +57,6 @@ enum class SettingsSection(val title: String) {
     Commands("Ayuda y comandos")
 }
 
-/** Botones de la hoja «Atajos del chat» (la carita de la barra de mensajes). */
-enum class QuickAction {
-    Me,
-    Who,
-    Fingerprint,
-    Health,
-    Node,
-    Themes,
-    Help
-}
-
 sealed interface ActiveOverlay {
     data object WelcomeNick : ActiveOverlay
     data object Help : ActiveOverlay
@@ -771,7 +760,7 @@ class BlueBlViewModel(application: Application) : AndroidViewModel(application) 
         _uiState.update { it.copy(overlay = ActiveOverlay.Health) }
     }
 
-    /** Envía una acción en tercera persona (`/me`), también desde el botón de atajos. */
+    /** Envía una acción en tercera persona (`/me`). */
     fun performAction(action: String) {
         val clean = action.trim()
         if (clean.isEmpty()) {
@@ -788,19 +777,6 @@ class BlueBlViewModel(application: Application) : AndroidViewModel(application) 
             )
         )
         meshEngine.sendBroadcastText("* ${_uiState.value.nickname} $clean")
-    }
-
-    /** Ejecuta un botón de la hoja de atajos. `/me` se escribe en la propia hoja. */
-    fun runQuickAction(action: QuickAction) {
-        when (action) {
-            QuickAction.Me -> Unit
-            QuickAction.Who -> runCommand(Command.Who)
-            QuickAction.Fingerprint -> runCommand(Command.Fp(""))
-            QuickAction.Health -> runCommand(Command.Health)
-            QuickAction.Node -> runCommand(Command.Node)
-            QuickAction.Themes -> runCommand(Command.Theme(null))
-            QuickAction.Help -> runCommand(Command.Help)
-        }
     }
 
     private fun showFingerprint(nameArg: String) {
@@ -1128,8 +1104,7 @@ class BlueBlViewModel(application: Application) : AndroidViewModel(application) 
                         context = app,
                         senderName = senderName,
                         text = event.text,
-                        peerKey = event.from,
-                        mentionedMe = mentionedMe
+                        peerKey = event.from
                     )
                 }
             }

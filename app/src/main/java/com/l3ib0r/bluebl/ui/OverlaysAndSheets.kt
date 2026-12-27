@@ -71,6 +71,7 @@ import androidx.compose.ui.unit.dp
 import com.l3ib0r.bluebl.R
 import com.l3ib0r.bluebl.data.AppConfig
 import com.l3ib0r.bluebl.data.Commands
+import com.l3ib0r.bluebl.data.Emotes
 import com.l3ib0r.bluebl.ui.theme.LocalBlueBlPalette
 import kotlinx.coroutines.delay
 
@@ -122,7 +123,7 @@ fun BlueBlOverlayHost(
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = "Escríbelos en la barra después de / o toca la carita para abrir los atajos con botón.",
+                        text = "Escríbelos en la barra después de /; verás sugerencias mientras escribes. La carita de la barra abre el selector de emotes de texto.",
                         style = MaterialTheme.typography.bodySmall,
                         color = pal.dim
                     )
@@ -921,25 +922,13 @@ private fun WelcomeNickSheet(onConfirm: (String) -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun QuickCommandsSheet(
+fun EmotePickerSheet(
     onDismiss: () -> Unit,
-    onAction: (QuickAction) -> Unit,
-    onSendAction: (String) -> Unit
+    onPick: (String) -> Unit
 ) {
     val pal = LocalBlueBlPalette.current
-    var showActionEditor by remember { mutableStateOf(false) }
-    var actionText by remember { mutableStateOf("") }
     val scrollState = rememberScrollState()
-    val quickSpecs = remember {
-        Commands.catalog.filter { it.hasButton && quickActionForCommand(it.command) != null }
-    }
-
-    LaunchedEffect(showActionEditor) {
-        if (showActionEditor) {
-            delay(150)
-            scrollState.animateScrollTo(scrollState.maxValue)
-        }
-    }
+    val emoteIndex = remember { Emotes.all.withIndex().associate { it.value to it.index } }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -955,119 +944,52 @@ fun QuickCommandsSheet(
                 .verticalScroll(scrollState)
         ) {
             Text(
-                text = "Atajos del chat",
+                text = "Emotes de texto",
                 style = MaterialTheme.typography.titleLarge,
                 color = pal.fg
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "Toca uno para usarlo sin escribir el comando.",
+                text = "Toca uno para insertarlo en tu mensaje. Son texto normal: se ven igual en Android y en la terminal.",
                 style = MaterialTheme.typography.bodySmall,
                 color = pal.dim
             )
             Spacer(Modifier.height(14.dp))
 
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                quickSpecs.forEach { spec ->
-                    val action = quickActionForCommand(spec.command) ?: return@forEach
-                    val icon: ImageVector = when (action) {
-                        QuickAction.Me -> Icons.Rounded.Mood
-                        QuickAction.Who -> Icons.Rounded.People
-                        QuickAction.Fingerprint -> Icons.Rounded.Fingerprint
-                        QuickAction.Health -> Icons.Rounded.MonitorHeart
-                        QuickAction.Node -> Icons.Rounded.Sensors
-                        QuickAction.Themes -> Icons.Rounded.Palette
-                        QuickAction.Help -> Icons.AutoMirrored.Filled.HelpOutline
-                    }
-                    val selected = action == QuickAction.Me && showActionEditor
-                    Surface(
-                        onClick = {
-                            if (action == QuickAction.Me) {
-                                showActionEditor = !showActionEditor
-                            } else {
-                                onDismiss()
-                                onAction(action)
-                            }
-                        },
-                        shape = RoundedCornerShape(16.dp),
-                        color = if (selected) pal.accent.copy(alpha = 0.20f) else pal.glassSurface,
-                        border = BorderStroke(
-                            1.dp,
-                            if (selected) pal.accent else pal.accent.copy(alpha = 0.40f)
-                        ),
-                        modifier = Modifier.testTag("quick_command_${spec.command.trimStart('/')}")
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(7.dp)
-                        ) {
-                            Icon(
-                                imageVector = icon,
-                                contentDescription = null,
-                                tint = pal.accent,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Text(
-                                text = spec.title,
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.SemiBold,
-                                color = pal.fg
-                            )
-                        }
-                    }
-                }
-            }
-
-            if (showActionEditor) {
-                Spacer(Modifier.height(12.dp))
-                OutlinedTextField(
-                    value = actionText,
-                    onValueChange = { actionText = it.replace("\n", " ").take(120) },
-                    singleLine = true,
-                    label = { Text("¿Qué estás haciendo?") },
-                    placeholder = { Text("ej. sonríe a la cámara") },
-                    shape = RoundedCornerShape(14.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = pal.accent,
-                        unfocusedBorderColor = pal.border,
-                        focusedTextColor = pal.fg,
-                        unfocusedTextColor = pal.fg,
-                        focusedLabelColor = pal.accent,
-                        unfocusedLabelColor = pal.dim
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("quick_me_input")
+            Emotes.groups.forEach { group ->
+                Text(
+                    text = group.title,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = pal.accent,
+                    modifier = Modifier.padding(start = 2.dp, bottom = 8.dp)
                 )
-                Spacer(Modifier.height(8.dp))
-                GradientButton(
-                    onClick = {
-                        val clean = actionText.trim()
-                        if (clean.isNotEmpty()) {
-                            onDismiss()
-                            onSendAction(clean)
-                        }
-                    },
-                    enabled = actionText.isNotBlank(),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("quick_me_send")
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text("Enviar acción", fontWeight = FontWeight.SemiBold)
+                    group.emotes.forEach { emote ->
+                        Surface(
+                            onClick = { onPick(emote) },
+                            shape = RoundedCornerShape(14.dp),
+                            color = pal.glassSurface,
+                            border = BorderStroke(1.dp, pal.accent.copy(alpha = 0.40f)),
+                            modifier = Modifier.testTag("emote_option_${emoteIndex[emote] ?: 0}")
+                        ) {
+                            Text(
+                                text = emote,
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = FontWeight.Medium,
+                                color = pal.fg,
+                                maxLines = 1,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                            )
+                        }
+                    }
                 }
+                Spacer(Modifier.height(14.dp))
             }
-
-            Spacer(Modifier.height(14.dp))
-            Text(
-                text = "Los demás comandos están en Ajustes › Ayuda y comandos.",
-                style = MaterialTheme.typography.bodySmall,
-                color = pal.dim
-            )
         }
     }
 }

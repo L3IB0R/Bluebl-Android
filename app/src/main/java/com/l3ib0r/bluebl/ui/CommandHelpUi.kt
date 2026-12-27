@@ -1,6 +1,5 @@
 package com.l3ib0r.bluebl.ui
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,7 +9,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -85,37 +83,11 @@ private fun CommandHelpRow(spec: CommandSpec) {
             color = pal.accent,
             modifier = Modifier.width(122.dp)
         )
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(5.dp)
-        ) {
-            Text(
-                text = spec.description,
-                style = MaterialTheme.typography.bodySmall,
-                color = pal.fg
-            )
-            CommandModeBadge(hasButton = spec.hasButton)
-        }
-    }
-}
-
-@Composable
-private fun CommandModeBadge(hasButton: Boolean) {
-    val pal = LocalBlueBlPalette.current
-    val fg = if (hasButton) pal.accent else pal.dim
-    Surface(
-        shape = RoundedCornerShape(8.dp),
-        color = if (hasButton) pal.accent.copy(alpha = 0.14f) else pal.dim.copy(alpha = 0.10f),
-        border = BorderStroke(
-            1.dp,
-            if (hasButton) pal.accent.copy(alpha = 0.45f) else pal.border.copy(alpha = 0.6f)
-        )
-    ) {
         Text(
-            text = if (hasButton) "Botón" else "Solo texto",
-            style = MaterialTheme.typography.labelSmall,
-            color = fg,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+            text = spec.description,
+            style = MaterialTheme.typography.bodySmall,
+            color = pal.fg,
+            modifier = Modifier.weight(1f)
         )
     }
 }
@@ -145,22 +117,10 @@ fun MeshLegendCard(modifier: Modifier = Modifier) {
                 color = pal.fg
             )
             Text(
-                text = "Lo que escribes en el chat va a #general, que es público para quienes estén en la malla. Las menciones con @apodo llegarán después; los privados cifrados, cuando estén, serán solo entre dispositivos a alcance directo.",
+                text = "Lo que escribes en el chat va a #general, que es público para quienes estén en la malla. Escribe @apodo para mencionar a alguien: su burbuja se resalta. Los privados cifrados (/dm APODO) son solo entre dispositivos a alcance directo.",
                 style = MaterialTheme.typography.bodySmall,
                 color = pal.dim
             )
         }
     }
-}
-
-/** Relaciona cada comando con botón del catálogo con su acción de la hoja de atajos. */
-fun quickActionForCommand(command: String): QuickAction? = when (command) {
-    "/me" -> QuickAction.Me
-    "/who" -> QuickAction.Who
-    "/fp" -> QuickAction.Fingerprint
-    "/salud" -> QuickAction.Health
-    "/nodo" -> QuickAction.Node
-    "/theme" -> QuickAction.Themes
-    "/help" -> QuickAction.Help
-    else -> null
 }

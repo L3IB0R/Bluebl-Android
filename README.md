@@ -12,8 +12,8 @@ Página web: **https://bluebl-app.surge.sh** · Política de privacidad: [docs/p
 - **Compatibilidad de protocolo por el aire.** Cabeceras v1/v2, compresión raw-deflate con protección contra bombas deflate, padding PKCS#7 determinista (256/512/1024/2048 B), anuncios TLV y fragmentación/reensamblado de paquetes grandes.
 - **Chat público `#general` y privados por persona.** Comandos estilo IRC (`/nick`, `/me`, `/who`, `/peers`, `/theme`, `/density`, `/clear`, `/deps`, `/fp`, `/accept`, `/nodo`, `/salud`, `/dm`, `/general`, `/help`).
 - **Bienvenida de apodo.** En instalaciones nuevas, BlueBl propone un apodo a partir del modelo del teléfono con un sufijo al azar (editable y con dado para pedir otro) y lo guarda como nombre visible en la malla.
-- **Atajos con botón.** La carita dentro de la barra de mensajes abre «Atajos del chat»: `/me`, `/who`, `/fp`, `/salud`, `/nodo`, `/theme` y `/help` sin escribir el comando. El catálogo agrupado completo está en Ajustes → «Ayuda y comandos», con chapitas *Botón* / *Solo texto* y la leyenda de la malla.
-- **Menciones `@apodo`.** Menciona a alguien que esté en la malla (sin distinguir mayúsculas) y su burbuja se resalta con la chapita «te mencionó»; la notificación de fondo también lo avisa. Si no hay mención a alguien activo, el mensaje sigue viajando como texto plano.
+- **Emotes de texto.** La carita dentro de la barra de mensajes abre un selector de emotes de texto reales (`uwu`, `owo`, `:)`, `:3`, kaomoji, etc.), sin emojis gráficos, y los inserta en el mensaje. Los comandos se escriben con `/` (con sugerencias mientras escribes) y el catálogo agrupado completo está en Ajustes → «Ayuda y comandos», junto con la leyenda de la malla.
+- **Menciones `@apodo`.** Menciona a alguien que esté en la malla (sin distinguir mayúsculas) y su burbuja se resalta con borde y fondo coral; el `@apodo` del mensaje lo explica. La notificación de fondo usa el aviso normal del remitente. Si no hay mención a alguien activo, el mensaje sigue viajando como texto plano.
 - **Privados cifrados (solo alcance directo).** Toca a alguien en «Personas cerca» y pulsa **Privado** (o usa `/dm APODO`): un hilo privado por persona, cifrado de extremo a extremo con X25519 + HKDF-SHA256 + ChaCha20-Poly1305 y firmado con Ed25519. Cada paquete se dirige al peer ID del destinatario con TTL 1 y viaja **solo** por el enlace BLE directo: sin difusión, sin relevo y sin guardarse si no está cerca. La cabecera indica el estado del enlace, las burbujas privadas llevan candado y `/general` (o la flecha) vuelve al chat público; el historial, borrado y bloqueo son por hilo.
 - **Huellas digitales para verificar contactos.** Compara huellas SHA-256 4x4 para confirmar la identidad de un dispositivo cercano y marcarlo como verificado (`★`) con `/fp` y `/accept`.
 - **Historial persistente.** Los mensajes de `#general` y de cada privado sobreviven al cierre de la app (máx. 500 líneas, guardadas en el almacenamiento privado).
@@ -67,7 +67,7 @@ primer plano, assets y guía paso a paso) vive en
 
 ## Versión
 
-La versión actual es **0.4.0** (`versionCode 9`). Consulta el
+La versión actual es **0.4.1** (`versionCode 10`). Consulta el
 [CHANGELOG](CHANGELOG.md) para el detalle de cambios.
 
 ## Agradecimientos

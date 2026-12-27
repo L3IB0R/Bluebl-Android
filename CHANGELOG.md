@@ -2,6 +2,28 @@
 
 Todas las versiones notables de BlueBl (Android).
 
+## [0.4.1] — 2026-12-26
+
+### Cambiado
+
+- **Menciones sin etiqueta extra.** La burbuja mencionada se sigue resaltando
+  con borde y fondo coral y el `@apodo` del mensaje lo explica, pero se quitó
+  la chapita «te mencionó» y la notificación de fondo vuelve a mostrar solo
+  el nombre del remitente. En la terminal `bluebl` 0.3.1 la línea mencionada
+  se resalta en color de acento y negrita, sin el rótulo «te mencionó».
+- **Ajustes a pantalla completa.** La cabecera de Ajustes ahora llega hasta
+  arriba igual que el chat (mismos insets que la pantalla principal), sin la
+  franja negra sobre el degradado.
+- **Selector de emotes de texto.** La carita de la barra de mensajes abre un
+  selector de emotes de texto reales (`uwu`, `owo`, `:)`, `:3`, kaomoji, etc.),
+  sin emojis gráficos, y al tocar uno lo inserta en el mensaje. Los comandos
+  siguen escribiéndose con `/`, con sugerencias al escribir y el catálogo en
+  Ajustes → «Ayuda y comandos»; se retiró la hoja «Atajos del chat» y sus
+  chapitas *Botón* / *Solo texto*.
+- **Textos de ayuda al día:** la leyenda de la malla ya explica que las
+  menciones con `@apodo` y los privados cifrados están disponibles.
+- Versión 0.4.1 (`versionCode 10`).
+
 ## [0.4.0] — 2026-12-25
 
 ### Añadido

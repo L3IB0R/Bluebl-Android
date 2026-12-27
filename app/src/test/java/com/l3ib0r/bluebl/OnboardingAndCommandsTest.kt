@@ -5,12 +5,10 @@ import com.l3ib0r.bluebl.data.Command
 import com.l3ib0r.bluebl.data.CommandCategory
 import com.l3ib0r.bluebl.data.Commands
 import com.l3ib0r.bluebl.data.ConfigRepository
-import com.l3ib0r.bluebl.ui.QuickAction
-import com.l3ib0r.bluebl.ui.quickActionForCommand
+import com.l3ib0r.bluebl.data.Emotes
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -68,7 +66,7 @@ class OnboardingAndCommandsTest {
     }
 
     @Test
-    fun commandCatalogDrivesHelpSuggestionsAndQuickButtons() {
+    fun commandCatalogDrivesHelpAndSuggestions() {
         val catalog = Commands.catalog
         assertEquals(catalog.size, catalog.map { it.command }.toSet().size)
         assertEquals(catalog.size, catalog.map { it.usage }.toSet().size)
@@ -88,17 +86,28 @@ class OnboardingAndCommandsTest {
         assertTrue(Commands.slashSuggestions.isNotEmpty())
         assertTrue(Commands.slashSuggestions.all { it.startsWith("/") })
 
-        catalog.filter { it.hasButton }.forEach { spec ->
-            assertNotNull("Falta acción de botón para ${spec.command}", quickActionForCommand(spec.command))
-        }
-        catalog.filterNot { it.hasButton }.forEach { spec ->
-            assertNull("No debería tener botón: ${spec.command}", quickActionForCommand(spec.command))
-        }
         CommandCategory.entries.forEach { cat ->
             assertTrue("Categoría sin comandos: ${cat.title}", Commands.specsFor(cat).isNotEmpty())
         }
-        assertEquals(QuickAction.Me, quickActionForCommand("/me"))
-        assertEquals(QuickAction.Help, quickActionForCommand("/help"))
-        assertNull(quickActionForCommand("/nick"))
+    }
+
+    @Test
+    fun textEmotesCatalogAndInsertion() {
+        val all = Emotes.all
+        assertTrue(all.isNotEmpty())
+        assertEquals(all.size, all.toSet().size)
+        assertTrue(Emotes.groups.all { it.title.isNotBlank() && it.emotes.isNotEmpty() })
+        assertTrue("Falta uwu", "uwu" in all)
+        assertTrue("Falta owo", "owo" in all)
+        assertTrue("Falta :)", ":)" in all)
+        all.forEach { emote ->
+            assertTrue("Emote vacío", emote.isNotBlank())
+            assertFalse("Los emotes son texto, no emojis gráficos: $emote", emote.any { it.code > 0x1F000 })
+        }
+
+        assertEquals("uwu", Emotes.insert("", "uwu"))
+        assertEquals("hola uwu", Emotes.insert("hola", "uwu"))
+        assertEquals("hola uwu", Emotes.insert("hola ", "uwu"))
+        assertEquals(":)", Emotes.insert("", ":)"))
     }
 }

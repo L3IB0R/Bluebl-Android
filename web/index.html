@@ -7,7 +7,7 @@
 <meta name="description" content="BlueBl: chat en malla por Bluetooth LE para Android y terminal. Sin internet, sin cuentas, sin servidores. Privados cifrados de extremo a extremo, menciones @apodo y 50 temas.">
 <meta name="theme-color" content="#120b0c">
 <meta property="og:title" content="BlueBl — habla sin internet">
-<meta property="og:description" content="Chat en malla por Bluetooth LE para Android y terminal. Sin WiFi, sin datos, sin servidores. v0.4.0 con privados cifrados solo a alcance directo.">
+<meta property="og:description" content="Chat en malla por Bluetooth LE para Android y terminal. Sin WiFi, sin datos, sin servidores. v0.4.1 con privados cifrados solo a alcance directo, emotes de texto y ajustes a pantalla completa.">
 <meta property="og:image" content="assets/feature-graphic.webp">
 <meta property="og:type" content="website">
 <link rel="icon" href="assets/favicon.png">
@@ -49,15 +49,15 @@
     <em>privados cifrados</em> que sólo viajan a alcance directo.
   </p>
   <div class="badges">
-    <span class="pill coral">Android v0.4.0</span>
-    <span class="pill amber">Terminal v0.3.0</span>
+    <span class="pill coral">Android v0.4.1</span>
+    <span class="pill amber">Terminal v0.3.1</span>
     <span class="pill">100% offline</span>
     <span class="pill">Sin cuentas</span>
     <span class="pill">MIT</span>
   </div>
   <div class="hero-actions">
     <a class="btn primary" href="#descargar">Descargar</a>
-    <a class="btn ghost" href="https://github.com/L3IB0R/Bluebl-Android/releases/tag/v0.4.0" target="_blank" rel="noopener">Ver release v0.4.0</a>
+    <a class="btn ghost" href="https://github.com/L3IB0R/Bluebl-Android/releases/tag/v0.4.1" target="_blank" rel="noopener">Ver release v0.4.1</a>
     <a class="btn ghost" href="https://github.com/L3IB0R/bluebl" target="_blank" rel="noopener">Terminal en GitHub ↗</a>
   </div>
   <figure class="hero-banner">
@@ -68,7 +68,7 @@
 <section id="privados" class="section">
   <div class="section-head">
     <div>
-      <p class="eyebrow">nuevo en 0.4.0</p>
+      <p class="eyebrow">privados cifrados</p>
       <h2>Privados cifrados, sólo a alcance directo</h2>
     </div>
     <p class="section-note">Un hilo privado por persona, cifrado de extremo a extremo y sin pasar por ningún repetidor. Si no está cerca, no se envía: y te lo dice.</p>
@@ -230,7 +230,7 @@
     <article class="card">
       <span class="ic">@</span>
       <h3>Menciones @apodo</h3>
-      <p>Escribe <code>@apodo</code> y la burbuja del destinatario se resalta con la chapita «te mencionó»; la notificación de fondo también lo avisa.</p>
+      <p>Escribe <code>@apodo</code> y la burbuja del destinatario se resalta en coral; el <code>@apodo</code> del mensaje lo explica y la notificación de fondo avisa con normalidad.</p>
     </article>
     <article class="card">
       <span class="ic">🪪</span>
@@ -254,8 +254,8 @@
     </article>
     <article class="card">
       <span class="ic">🧭</span>
-      <h3>Atajos y comandos</h3>
-      <p>La carita de la barra abre «Atajos del chat»; Ajustes → «Ayuda y comandos» tiene el catálogo agrupado con chapitas. El mismo espíritu IRC de siempre.</p>
+      <h3>Emotes de texto y comandos</h3>
+      <p>La carita de la barra abre un selector de emotes de texto (<code>uwu</code>, <code>owo</code>, <code>:)</code>, <code>:3</code>, kaomoji…) que se insertan en el mensaje. Los comandos se escriben con <code>/</code> y el catálogo completo vive en Ajustes → «Ayuda y comandos».</p>
     </article>
     <article class="card">
       <span class="ic">🔎</span>
@@ -288,21 +288,21 @@
     <div class="dl-card">
       <div class="dl-top">
         <h3>Android</h3>
-        <span class="pill coral">v0.4.0 · versionCode 9</span>
+        <span class="pill coral">v0.4.1 · versionCode 10</span>
       </div>
       <p>APK firmado, Android 8.0 o superior (SDK 26+). Instala, abre y concede Bluetooth cercano + notificaciones. El APK no tiene permiso de internet ni de cámara.</p>
       <div class="dl-actions">
-        <a class="btn primary" href="https://github.com/L3IB0R/Bluebl-Android/releases/download/v0.4.0/BlueBl-v0.4.0.apk" target="_blank" rel="noopener">Descargar APK v0.4.0</a>
-        <a class="btn ghost" href="https://github.com/L3IB0R/Bluebl-Android/releases/tag/v0.4.0" target="_blank" rel="noopener">Release y notas</a>
+        <a class="btn primary" href="https://github.com/L3IB0R/Bluebl-Android/releases/download/v0.4.1/BlueBl-v0.4.1.apk" target="_blank" rel="noopener">Descargar APK v0.4.1</a>
+        <a class="btn ghost" href="https://github.com/L3IB0R/Bluebl-Android/releases/tag/v0.4.1" target="_blank" rel="noopener">Release y notas</a>
       </div>
-      <p class="fine">SHA-256: <code class="hash">bc295cf6bee29bc9dddef7b2a43461e06604b0802d73b906209360c523b719b7</code></p>
+      <p class="fine">SHA-256: <code class="hash">5b1d09a2d5c1ce457b479e1e9309ae3122948e3ed9ff010ad88c294f55d17d41</code></p>
       <p class="fine">¿Quieres ayudar en Google Play? La ficha y la preparación están en <a href="https://github.com/L3IB0R/Bluebl-Android/blob/main/docs/play/PLAY-STORE.md" target="_blank" rel="noopener">docs/play</a>.</p>
     </div>
 
     <div class="dl-card">
       <div class="dl-top">
         <h3>Terminal</h3>
-        <span class="pill amber">v0.3.0</span>
+        <span class="pill amber">v0.3.1</span>
       </div>
       <p>Linux con BlueZ 5.78+ o Termux en Android. El instalador deja todo a punto y el binario en <code>~/.local/bin/bluebl</code>.</p>
       <pre class="cmd"><code>curl -fsSL https://raw.githubusercontent.com/L3IB0R/bluebl/master/install.sh | sh</code></pre>
@@ -350,10 +350,10 @@
 <section id="comandos" class="section">
   <div class="section-head">
     <div>
-      <p class="eyebrow">atajos</p>
-      <h2>Comandos y atajos</h2>
+      <p class="eyebrow">comandos</p>
+      <h2>Comandos y emotes</h2>
     </div>
-    <p class="section-note">El catálogo completo está dentro de la app (Ayuda y comandos, botón <code>?</code> en el chat). Aquí van los imprescindibles.</p>
+    <p class="section-note">El catálogo completo está dentro de la app (Ajustes → «Ayuda y comandos»). Al escribir <code>/</code> verás sugerencias; aquí van los imprescindibles.</p>
   </div>
   <div class="tbl">
     <table>
@@ -362,7 +362,7 @@
         <tr><td><code>/dm APODO</code></td><td>Abrir privado cifrado con esa persona (solo alcance directo)</td><td><kbd>Intro</kbd> en Pares (terminal) o botón <b>Privado</b> (Android)</td></tr>
         <tr><td><code>/general</code></td><td>Volver al chat público</td><td><kbd>Esc</kbd> con la entrada vacía (terminal) o flecha ← (Android)</td></tr>
         <tr><td><code>/nick NOMBRE</code></td><td>Cambiar tu apodo visible en la malla</td><td>Bienvenida del primer arranque</td></tr>
-        <tr><td><code>/me ACCIÓN</code></td><td>Acción en tercera persona</td><td>Atajo de la carita en Android</td></tr>
+        <tr><td><code>/me ACCIÓN</code></td><td>Acción en tercera persona</td><td>Sugerencia al escribir <code>/</code></td></tr>
         <tr><td><code>/who</code> · <code>/peers</code></td><td>Quién está en la malla y sus enlaces</td><td><kbd>Ctrl</kbd>+<kbd>W</kbd> (terminal)</td></tr>
         <tr><td><code>/fp NOMBRE</code></td><td>Huella digital 4×4 para verificar a alguien en persona</td><td><kbd>Ctrl</kbd>+<kbd>F</kbd> (terminal)</td></tr>
         <tr><td><code>/accept NOMBRE</code></td><td>Marcar el contacto como verificado ★ tras comparar huellas</td><td>—</td></tr>
@@ -401,7 +401,7 @@
     <h2>La malla es la gente.</h2>
     <p>No hay nube que almacene vuestras palabras ni servidor que se caiga. Sólo radio Bluetooth, claves en tu bolsillo y quien tenga algo que decir cerca de ti.</p>
     <div class="hero-actions center">
-      <a class="btn primary" href="https://github.com/L3IB0R/Bluebl-Android/releases/download/v0.4.0/BlueBl-v0.4.0.apk" target="_blank" rel="noopener">Descargar BlueBl para Android</a>
+      <a class="btn primary" href="https://github.com/L3IB0R/Bluebl-Android/releases/download/v0.4.1/BlueBl-v0.4.1.apk" target="_blank" rel="noopener">Descargar BlueBl para Android</a>
       <a class="btn ghost" href="https://bluebl.surge.sh" target="_blank" rel="noopener">Instalar la terminal</a>
     </div>
   </div>

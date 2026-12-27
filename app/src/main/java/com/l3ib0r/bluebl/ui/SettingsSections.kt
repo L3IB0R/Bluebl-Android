@@ -911,7 +911,7 @@ fun CommandsHelpPane(
                 color = pal.fg
             )
             Text(
-                text = "Los marcados con «Botón» también están en la hoja de atajos (la carita de la barra de mensajes). Los marcados como «Solo texto» se escriben con / en la barra.",
+                text = "Escríbelos con / en la barra de mensajes; mientras escribes verás sugerencias. La carita de la barra abre el selector de emotes de texto (uwu, owo, :), etc.).",
                 style = MaterialTheme.typography.bodySmall,
                 color = pal.dim
             )

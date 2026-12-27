@@ -127,6 +127,7 @@ import com.l3ib0r.bluebl.R
 import com.l3ib0r.bluebl.data.ChatLine
 import com.l3ib0r.bluebl.data.Commands
 import com.l3ib0r.bluebl.data.Density
+import com.l3ib0r.bluebl.data.Emotes
 import com.l3ib0r.bluebl.data.LineKind
 import com.l3ib0r.bluebl.data.Panel
 import com.l3ib0r.bluebl.ui.theme.BlueBlTheme
@@ -293,8 +294,6 @@ fun BlueBlAppScreen(
                                         onMessageLongPress = viewModel::openMessageActions,
                                         onCancelReply = viewModel::cancelReply,
                                         onClearChat = viewModel::openClearConfirm,
-                                        onQuickAction = viewModel::runQuickAction,
-                                        onSendAction = viewModel::performAction,
                                         onOpenGeneral = viewModel::openGeneralChat
                                     )
                                 }
@@ -339,8 +338,6 @@ fun BlueBlAppScreen(
                                         onMessageLongPress = viewModel::openMessageActions,
                                         onCancelReply = viewModel::cancelReply,
                                         onClearChat = viewModel::openClearConfirm,
-                                        onQuickAction = viewModel::runQuickAction,
-                                        onSendAction = viewModel::performAction,
                                         onOpenGeneral = viewModel::openGeneralChat
                                     )
                                 }
@@ -633,8 +630,6 @@ private fun ChatPane(
     onMessageLongPress: (ChatLine) -> Unit = {},
     onCancelReply: () -> Unit = {},
     onClearChat: () -> Unit = {},
-    onQuickAction: (QuickAction) -> Unit = {},
-    onSendAction: (String) -> Unit = {},
     onOpenGeneral: () -> Unit = {}
 ) {
     val pal = LocalBlueBlPalette.current
@@ -643,7 +638,7 @@ private fun ChatPane(
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     var inputFocused by remember { mutableStateOf(false) }
-    var showQuickSheet by remember { mutableStateOf(false) }
+    var showEmoteSheet by remember { mutableStateOf(false) }
     val searchFocus = remember { FocusRequester() }
 
     LaunchedEffect(state.searchOpen) {
@@ -1099,15 +1094,15 @@ private fun ChatPane(
                                 )
                             }
                             IconButton(
-                                onClick = { showQuickSheet = true },
+                                onClick = { showEmoteSheet = true },
                                 modifier = Modifier
                                     .size(44.dp)
-                                    .testTag("chat_quick_commands_button")
+                                    .testTag("chat_emotes_button")
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.Mood,
-                                    contentDescription = "Atajos del chat",
-                                    tint = if (showQuickSheet) pal.accent else pal.dim
+                                    contentDescription = "Emotes de texto",
+                                    tint = if (showEmoteSheet) pal.accent else pal.dim
                                 )
                             }
                         }
@@ -1166,11 +1161,13 @@ private fun ChatPane(
         }
     }
 
-    if (showQuickSheet) {
-        QuickCommandsSheet(
-            onDismiss = { showQuickSheet = false },
-            onAction = onQuickAction,
-            onSendAction = onSendAction
+    if (showEmoteSheet) {
+        EmotePickerSheet(
+            onDismiss = { showEmoteSheet = false },
+            onPick = { emote ->
+                onInputChanged(Emotes.insert(state.inputText, emote))
+                showEmoteSheet = false
+            }
         )
     }
 }
@@ -1482,21 +1479,6 @@ private fun ChatBubbleRow(
                         )
                 ) {
                     Column(modifier = Modifier.padding(horizontal = bubblePadH, vertical = bubblePadV)) {
-                        if (mentioned) {
-                            Surface(
-                                shape = RoundedCornerShape(8.dp),
-                                color = pal.accent,
-                                modifier = Modifier.padding(bottom = 5.dp)
-                            ) {
-                                Text(
-                                    text = "te mencionó",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = pal.onAccent,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-                                )
-                            }
-                        }
                         if (isFirstInGroup) {
                             Text(
                                 text = "${if (verified) "★ " else ""}${line.sender}",

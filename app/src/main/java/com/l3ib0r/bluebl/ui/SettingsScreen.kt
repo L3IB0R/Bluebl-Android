@@ -19,9 +19,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -94,16 +97,23 @@ fun SettingsFullScreen(
         viewModel.navigateSettingsBack()
     }
 
+    // Pantalla completa, igual que el chat: la cabecera llega hasta arriba sin
+    // reservar barra de estado ni recorte de cámara. Solo respetamos laterales
+    // (recorte en horizontal) y borde inferior (navegación/teclado).
+    val contentWindowInsets = WindowInsets.safeDrawing
+        .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
+
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = pal.bg,
         contentColor = pal.fg,
-        contentWindowInsets = WindowInsets.safeDrawing
+        contentWindowInsets = contentWindowInsets
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .consumeWindowInsets(innerPadding)
         ) {
             Box(
                 modifier = Modifier
@@ -352,7 +362,7 @@ private fun SettingsRootPane(
                     icon = Icons.AutoMirrored.Filled.HelpOutline,
                     iconBg = pal.accent,
                     title = "Ayuda y comandos",
-                    subtitle = "Qué hace cada comando y cuáles tienen botón",
+                    subtitle = "Catálogo de comandos y cómo funciona la malla",
                     onClick = { viewModel.openSettings(SettingsSection.Commands) },
                     testTag = "settings_commands_help_row"
                 )
@@ -422,7 +432,7 @@ private fun SettingsRootPane(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Diagnóstico y atajos",
+                            text = "Diagnóstico de la malla",
                             style = MaterialTheme.typography.titleSmall,
                             color = pal.fg
                         )

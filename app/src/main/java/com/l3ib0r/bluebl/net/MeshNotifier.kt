@@ -51,7 +51,6 @@ object MeshNotifier {
         senderName: String,
         text: String,
         peerKey: String,
-        mentionedMe: Boolean = false,
         privateThread: Boolean = false
     ) {
         ensureChannel(context)
@@ -96,11 +95,7 @@ object MeshNotifier {
             .setAllowGeneratedReplies(true)
             .build()
 
-        val title = when {
-            privateThread -> "$senderName · privado"
-            mentionedMe -> "$senderName · te mencionó"
-            else -> senderName
-        }
+        val title = if (privateThread) "$senderName · privado" else senderName
         val notification = NotificationCompat.Builder(context, CHANNEL_MESSAGES)
             .setSmallIcon(R.drawable.ic_mesh_notification)
             .setContentTitle(title)
